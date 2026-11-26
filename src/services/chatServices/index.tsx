@@ -40,6 +40,7 @@ export const sendChatMessage = async (params: {
   message: string;
   conversationId?: string;
   parentTaskId?: string;
+  currentPage?: string;
   systemPrompt?: string;
   subtaskContext?: {
     subtaskTitle?: string;

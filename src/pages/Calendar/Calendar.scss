@@ -66,18 +66,18 @@
     padding: 10px 16px;
     background: var(--color-white);
     border: 1px solid var(--color-light-border-gray);
-    border-radius: 16px;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
     color: var(--color-text-primary);
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    transition: box-shadow 0.2s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.2s, background 0.2s;
     margin-bottom: 8px;
 
     &:hover {
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-      background: var(--color-light-gray);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      background: #f8fafc;
     }
 
     .anticon {
@@ -86,56 +86,30 @@
     }
   }
 
-  .sidebar-availability-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background: #eef6ff;
-    border: 1px solid #cfe5ff;
-    border-radius: 16px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #1f4b8f;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 8px;
-
-    &:hover {
-      background: #ddeeff;
-      border-color: #b7d8ff;
-    }
-
-    .anticon {
-      font-size: 16px;
-      color: #1f4b8f;
-    }
-  }
-
+  .sidebar-availability-btn,
   .sidebar-routine-btn {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 10px 16px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
-    color: #047857;
+    color: #334155;
     cursor: pointer;
     transition: all 0.2s;
     margin-bottom: 8px;
 
     &:hover {
-      background: #d1fae5;
-      border-color: #6ee7b7;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+      background: #f8fafc;
+      border-color: #cbd5e1;
     }
 
     .anticon {
       font-size: 16px;
-      color: #059669;
+      color: #64748b;
     }
   }
 
@@ -610,12 +584,12 @@
     }
 
     &.today {
-      background: #f0f7ff;
+      background: #f8fafc;
     }
 
     .hour-cell {
       height: 72px;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid #edf1f5;
       box-sizing: border-box;
       position: relative;
 
@@ -626,40 +600,34 @@
         left: 0;
         right: 0;
         top: 50%;
-        border-bottom: 1px dashed #eeeeee;
+        border-bottom: 1px dashed #f4f6f8;
       }
 
       &:hover {
-        background: rgba(66, 133, 244, 0.04);
+        background: rgba(26, 160, 176, 0.03);
       }
     }
 
     .calendar-event {
       position: absolute;
       border-radius: 6px;
-      padding: 3px 6px;
-      color: white;
+      padding: 4px 8px;
+      color: #1e293b;
       font-size: 11px;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-      transition:
-        box-shadow 0.15s,
-        transform 0.1s;
+      box-shadow: none;
+      transition: box-shadow 0.15s;
       z-index: 10;
       user-select: none;
-      border-left: 3px solid transparent;
       box-sizing: border-box;
 
       &:hover {
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         z-index: 20;
       }
 
       &.ai-event {
-        border-left-color: rgba(255, 255, 255, 0.5);
-
         &:hover .resize-handle {
           opacity: 1;
         }
@@ -683,13 +651,14 @@
           transform: translateX(-50%);
           width: 16px;
           height: 3px;
-          background: rgba(255, 255, 255, 0.9);
+          background: rgba(15, 23, 42, 0.25);
           border-radius: 2px;
         }
       }
 
       .event-title {
-        font-weight: 500;
+        font-weight: 600;
+        color: #0f172a;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -698,8 +667,9 @@
       }
 
       .event-time {
-        font-size: 10px;
-        opacity: 0.85;
+        font-size: 10.5px;
+        color: #64748b;
+        opacity: 1;
         margin-top: 1px;
         line-height: 1.3;
         font-weight: 400;
@@ -707,26 +677,11 @@
 
       .event-ai-icon {
         position: absolute;
-        top: 2px;
-        right: 2px;
-        font-size: 9px;
+        top: 4px;
+        right: 5px;
+        font-size: 10px;
+        color: #1aa0b0;
         opacity: 0.9;
-      }
-
-      &.priority-urgent {
-        border-left-color: #722ed1;
-      }
-
-      &.priority-high {
-        border-left-color: #f5222d;
-      }
-
-      &.priority-medium {
-        border-left-color: #faad14;
-      }
-
-      &.priority-low {
-        border-left-color: #52c41a;
       }
     }
 

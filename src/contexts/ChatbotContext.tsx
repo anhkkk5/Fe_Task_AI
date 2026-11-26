@@ -53,7 +53,7 @@ const ChatbotContext = createContext<ChatbotContextValue | null>(null);
 
 const DEFAULT_WELCOME: Message = {
   role: "model",
-  text: "👋 Xin chào! Tôi là AI Assistant của Task Management. Tôi có thể giúp bạn:\n\n- **Quản lý công việc** - Gợi ý cách tổ chức và phân loại task\n- **Lập kế hoạch** - Hỗ trợ lên lịch và đặt deadline hợp lý\n- **Phân tích** - Đưa ra nhận xét về thói quen làm việc\n\nBạn cần hỗ trợ gì?",
+  text: "👋 Xin chào! Mình là trợ lý **TaskMind AI**. Mình có thể giúp bạn:\n\n- **Hướng dẫn sử dụng** từng tính năng (Công việc, Lịch, Nhóm, Thông báo)\n- **Lập lịch & tạo việc nhanh** qua hội thoại\n- **Hỗ trợ học tập** theo từng bước trong AI Breakdown\n\nBạn cần mình giúp gì hôm nay?",
 };
 
 const GENERAL_KEY = "__general__";

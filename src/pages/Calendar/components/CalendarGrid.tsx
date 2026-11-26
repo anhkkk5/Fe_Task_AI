@@ -86,14 +86,32 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     return { top, height };
   };
 
+  const hexToRgba = (hex: string, alpha: number): string => {
+    const clean = hex.trim().replace(/^#/, "");
+    const full =
+      clean.length === 3
+        ? clean
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : clean;
+    if (!/^[0-9a-fA-F]{6}$/.test(full)) {
+      return `rgba(26, 160, 176, ${alpha})`;
+    }
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
   const getPriorityColor = (priority: string) => {
     const map: Record<string, string> = {
-      low: "#52c41a",
-      medium: "#faad14",
-      high: "#f5222d",
-      urgent: "#722ed1",
+      low: "#10b981",
+      medium: "#1aa0b0",
+      high: "#f59e0b",
+      urgent: "#ef4444",
     };
-    return map[priority] || "#1890ff";
+    return map[priority] || "#1aa0b0";
   };
 
   const getOverlappingEvents = (
@@ -287,6 +305,45 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                       width: 98,
                       left: 1,
                     };
+                    const accentColor =
+                      event.color || getPriorityColor(event.priority);
+                    const eventStyle: React.CSSProperties = event.isRoutine
+                      ? {
+                          top: `${top}px`,
+                          height: `${Math.max(height, 30)}px`,
+                          width: `${pos.width}%`,
+                          left: `${pos.left}%`,
+                          backgroundColor: hexToRgba(accentColor, 0.09),
+                          border: `1px solid ${hexToRgba(accentColor, 0.22)}`,
+                          borderLeft: `3px solid ${hexToRgba(accentColor, 0.72)}`,
+                          color: "#1e293b",
+                          boxShadow: "none",
+                          opacity:
+                            event.status === "completed" ||
+                            event.status === "done"
+                              ? 0.6
+                              : 1,
+                          cursor: "pointer",
+                        }
+                      : {
+                          top: `${top}px`,
+                          height: `${Math.max(height, 30)}px`,
+                          width: `${pos.width}%`,
+                          left: `${pos.left}%`,
+                          backgroundColor: hexToRgba(accentColor, 0.14),
+                          border: `1px solid ${hexToRgba(accentColor, 0.28)}`,
+                          borderLeft: `3px solid ${accentColor}`,
+                          color: "#0f172a",
+                          boxShadow: "none",
+                          opacity:
+                            event.status === "completed" ||
+                            event.status === "done"
+                              ? 0.6
+                              : 1,
+                          cursor: isMovableEvent(event)
+                            ? "grab"
+                            : "not-allowed",
+                        };
                     return (
                       <Tooltip
                         key={event.id}
@@ -307,25 +364,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                       >
                         <div
                           className={`calendar-event priority-${event.priority} ${event.aiScheduled ? "ai-event" : ""} ${event.isRoutine ? "routine-event" : ""}`}
-                          style={{
-                            top: `${top}px`,
-                            height: `${Math.max(height, 30)}px`,
-                            width: `${pos.width}%`,
-                            left: `${pos.left}%`,
-                            backgroundColor: event.color || getPriorityColor(event.priority),
-                            borderLeft: event.isRoutine ? "4px solid rgba(255,255,255,0.7)" : undefined,
-                            boxShadow: event.isRoutine ? "0 2px 6px rgba(0,0,0,0.12)" : undefined,
-                            opacity:
-                              event.status === "completed" ||
-                              event.status === "done"
-                                ? 0.6
-                                : 1,
-                            cursor: event.isRoutine
-                              ? "pointer"
-                              : isMovableEvent(event)
-                                ? "grab"
-                                : "not-allowed",
-                          }}
+                          style={eventStyle}
                           draggable={!event.isRoutine && isMovableEvent(event)}
                           onDragStart={(e) => {
                             if (!isMovableEvent(event)) {

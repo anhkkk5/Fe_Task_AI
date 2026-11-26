@@ -433,7 +433,7 @@ export const AvailabilitySettingsModal: React.FC<
         items={[
           {
             key: "routines",
-            label: "🔁 Lịch lặp lại hàng ngày (Daily Routines)",
+            label: "Lịch lặp lại hàng ngày (Daily Routines)",
             children: (
               <div>
                 <div

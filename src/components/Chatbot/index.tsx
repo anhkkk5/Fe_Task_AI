@@ -14,6 +14,50 @@ import type { Message } from "../../contexts/ChatbotContext";
 import { sendChatMessage } from "../../services/chatServices";
 import "./Chatbot.css";
 
+const PAGE_QUICK_PROMPTS: Array<{ prefix: string; items: string[] }> = [
+  {
+    prefix: "/tasks",
+    items: [
+      "Cách dùng AI Breakdown?",
+      "Làm sao gia hạn công việc quá hạn?",
+      "Cách tối ưu lịch tự động?",
+    ],
+  },
+  {
+    prefix: "/calendar",
+    items: [
+      "Cách tạo lịch hàng ngày (Routines)?",
+      "Quy tắc Cho phép chèn là gì?",
+      "Tuần này tôi rảnh khi nào?",
+    ],
+  },
+  {
+    prefix: "/teams",
+    items: [
+      "Cách mời thành viên vào nhóm?",
+      "Thành viên xin gia hạn deadline thế nào?",
+    ],
+  },
+  {
+    prefix: "/notifications",
+    items: [
+      "Cách bật khung giờ không làm phiền?",
+      "Tạm ẩn (Snooze) hoạt động thế nào?",
+    ],
+  },
+];
+
+const DEFAULT_QUICK_PROMPTS = [
+  "Hướng dẫn bắt đầu với TaskMind",
+  "Cách dùng AI Tối Ưu Lịch",
+  "Cách tạo công việc mới",
+];
+
+const getQuickPromptsForPath = (pathname: string): string[] => {
+  const matched = PAGE_QUICK_PROMPTS.find((g) => pathname.startsWith(g.prefix));
+  return matched ? matched.items : DEFAULT_QUICK_PROMPTS;
+};
+
 const Chatbot: React.FC = () => {
   const location = useLocation();
   const {
@@ -127,6 +171,7 @@ const Chatbot: React.FC = () => {
           message: lastUserMsg.text,
           conversationId: activeConversationId ?? undefined,
           parentTaskId: subtaskContext?.parentTaskId,
+          currentPage: location.pathname,
           subtaskContext: subtaskContext
             ? {
                 subtaskTitle: subtaskContext.subtaskTitle,
@@ -184,6 +229,22 @@ const Chatbot: React.FC = () => {
   ) : (
     <span>Task Management</span>
   );
+
+  const quickPrompts = !subtaskContext && currentHistory.length <= 1
+    ? getQuickPromptsForPath(location.pathname)
+    : [];
+
+  const handleQuickPrompt = (promptText: string) => {
+    const nextHistory: Message[] = [
+      ...currentHistory,
+      { role: "user", text: promptText },
+    ];
+    setCurrentHistory([
+      ...nextHistory,
+      { role: "model", text: "Đang suy nghĩ..." },
+    ]);
+    void generateBotResponse(nextHistory);
+  };
 
   // Không hiển thị widget nổi khi đang ở trang Chat AI toàn màn hình
   if (location.pathname === "/chat") {
@@ -249,6 +310,20 @@ const Chatbot: React.FC = () => {
               />
             ))}
           </div>
+          {quickPrompts.length > 0 && (
+            <div className="chatbot-quick-prompts">
+              {quickPrompts.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="quick-prompt-chip"
+                  onClick={() => handleQuickPrompt(q)}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
           <ChatForm
             ref={chatFormRef}
             chatHistory={currentHistory}

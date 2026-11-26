@@ -18,15 +18,43 @@ try {
 } catch {
   // Ignore in case of restricted storage
 }
-let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+type RefreshSubscriber = {
+  resolve: (token: string) => void;
+  reject: (err: unknown) => void;
+};
 
-const subscribeTokenRefresh = (callback: (token: string) => void) => {
-  refreshSubscribers.push(callback);
+const AUTH_SKIP_REFRESH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh-token",
+  "/auth/verify-otp",
+  "/auth/forgot-password",
+  "/auth/verify-forgot-password-otp",
+  "/auth/reset-password",
+];
+
+const PUBLIC_AUTH_ROUTES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/verify-otp",
+  "/auth/google/callback",
+];
+
+let isRefreshing = false;
+let refreshSubscribers: RefreshSubscriber[] = [];
+
+const subscribeTokenRefresh = (subscriber: RefreshSubscriber) => {
+  refreshSubscribers.push(subscriber);
 };
 
 const onTokenRefreshed = (newToken: string) => {
-  refreshSubscribers.forEach((callback) => callback(newToken));
+  refreshSubscribers.forEach(({ resolve }) => resolve(newToken));
+  refreshSubscribers = [];
+};
+
+const onTokenRefreshFailed = (err: unknown) => {
+  refreshSubscribers.forEach(({ reject }) => reject(err));
   refreshSubscribers = [];
 };
 
@@ -50,16 +78,29 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
+    const originalRequest = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const requestUrl = originalRequest?.url || "";
+    const shouldSkipRefresh = AUTH_SKIP_REFRESH_PATHS.some((path) =>
+      requestUrl.includes(path),
+    );
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !shouldSkipRefresh
+    ) {
       if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken: string) => {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            resolve(axiosInstance(originalRequest));
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh({
+            resolve: (newToken: string) => {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              resolve(axiosInstance(originalRequest));
+            },
+            reject,
           });
         });
       }
@@ -83,10 +124,17 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         isRefreshing = false;
-        refreshSubscribers = [];
+        onTokenRefreshFailed(refreshError);
         accessToken = null;
-        localStorage.removeItem("token");
-        window.location.href = "/login";
+        try {
+          localStorage.removeItem("token");
+        } catch {
+          // Ignore
+        }
+        const currentPath = window.location.pathname;
+        if (!PUBLIC_AUTH_ROUTES.some((route) => currentPath.startsWith(route))) {
+          window.location.href = "/login";
+        }
         return Promise.reject(refreshError);
       }
     }

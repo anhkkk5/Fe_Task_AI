@@ -356,8 +356,6 @@ function Notifications() {
         key={id}
         className={`noti-item priority-${priority} ${!item.isRead ? "unread" : ""} ${isGroup ? "is-group" : ""}`}
       >
-        <div className="noti-priority-indicator" aria-hidden />
-
         <div className="noti-body">
           <div className="noti-head">
             <span className="noti-title">

@@ -358,7 +358,7 @@ export const useCalendarData = (
               routineEvents.push({
                 id: `routine-${routine._id}-${day.format("YYYY-MM-DD")}-${sliceIdx}`,
                 routineId: routine._id,
-                title: `🔁 ${routine.title}`,
+                title: routine.title,
                 start: slice.start,
                 end: slice.end,
                 priority: "medium",

@@ -1,38 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import {
-  Tabs,
-  Button,
-  Spin,
-  message,
-  Tag,
-  Avatar,
-  Table,
-  Modal,
-  Form,
-  Input,
-  Select,
-  DatePicker,
-  Popconfirm,
-  Empty,
-  Badge,
-  Space,
-  Divider,
-} from "antd";
-import {
-  ArrowLeftOutlined,
-  MessageOutlined,
-  UserAddOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  CheckCircleFilled,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { Tabs, Button, Spin, message, Tag, Form, Popconfirm } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
+import dayjs from "dayjs";
 import {
   getTeam,
   type Team,
-  type TeamMember,
   type TeamRole,
   deleteTeam,
   inviteMember,
@@ -57,41 +31,13 @@ import {
   type IndustryInfo,
 } from "../../services/catalogServices";
 import { useMessenger } from "../../contexts/MessengerContext";
+import { canManageByRole, roleColors, roleLabels } from "./constants";
+import TeamMembersTab from "./components/TeamMembersTab";
+import TeamTasksTab from "./components/TeamTasksTab";
+import TeamTaskModals from "./components/TeamTaskModals";
+import TeamTaskCommentsModal from "./components/TeamTaskCommentsModal";
+import InviteMemberModal from "./components/InviteMemberModal";
 import "./TeamDetail.scss";
-import dayjs from "dayjs";
-
-const roleColors: Record<TeamRole, string> = {
-  owner: "gold",
-  admin: "blue",
-  student_leader: "geekblue",
-  lecturer_leader: "purple",
-  member: "default",
-  viewer: "default",
-};
-
-const roleLabels: Record<TeamRole, string> = {
-  owner: "Trưởng nhóm (Owner)",
-  admin: "Trưởng nhóm",
-  student_leader: "Trưởng nhóm",
-  lecturer_leader: "Cố vấn / GV",
-  member: "Thành viên",
-  viewer: "Người xem",
-};
-
-const ALL_MANAGER_ROLES: TeamRole[] = [
-  "owner",
-  "admin",
-  "student_leader",
-  "lecturer_leader",
-];
-
-function canManageByRole(
-  _teamType: "student" | "company" | undefined,
-  role: TeamRole | undefined,
-): boolean {
-  if (!role) return false;
-  return ALL_MANAGER_ROLES.includes(role);
-}
 
 export default function TeamDetail() {
   const { id } = useParams<{ id: string }>();
@@ -101,6 +47,7 @@ export default function TeamDetail() {
   const currentUser = useSelector((s: any) => s.auth.user);
   const currentUserId =
     currentUser?._id || currentUser?.id || currentUser?.userId;
+
   const [team, setTeam] = useState<Team | null>(null);
   const [loading, setLoading] = useState(true);
   const [inviteModal, setInviteModal] = useState(false);
@@ -136,7 +83,6 @@ export default function TeamDetail() {
   const [focusTaskIdFromQuery, setFocusTaskIdFromQuery] = useState<
     string | null
   >(null);
-  // User lookup state
   const [lookupResult, setLookupResult] = useState<{
     name: string;
     email: string;
@@ -161,6 +107,31 @@ export default function TeamDetail() {
   const industryInfo: IndustryInfo | null = catalog
     ? getIndustryInfo(catalog, team?.industry)
     : null;
+
+  const loadTeam = async () => {
+    try {
+      setLoading(true);
+      const [teamData, boardData] = await Promise.all([
+        getTeam(id!),
+        getTeamBoard(id!),
+      ]);
+      setTeam(teamData);
+      setBoard(boardData);
+      const myRoleInTeam = teamData.members.find(
+        (m) => m.userId === currentUserId,
+      )?.role;
+      const canManageInvites = canManageByRole(teamData.teamType, myRoleInTeam);
+
+      if (canManageInvites) {
+        const invites = await listPendingInvites(id!);
+        setPendingInvites(invites);
+      }
+    } catch {
+      message.error("Không thể tải thông tin nhóm");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleUpdateMemberProfile = async (
     memberId: string,
@@ -337,7 +308,6 @@ export default function TeamDetail() {
     }
   };
 
-  // Debounced email lookup
   const handleEmailChange = useCallback((email: string) => {
     setLookupResult(null);
     setLookupError(null);
@@ -366,8 +336,7 @@ export default function TeamDetail() {
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
-    const taskId = query.get("taskId");
-    setFocusTaskIdFromQuery(taskId);
+    setFocusTaskIdFromQuery(query.get("taskId"));
   }, [location.search]);
 
   useEffect(() => {
@@ -375,16 +344,7 @@ export default function TeamDetail() {
 
     const handleTeamTaskChanged = async (payload: {
       teamId?: string;
-      taskId?: string;
-      action?:
-        | "created"
-        | "updated"
-        | "status_changed"
-        | "deleted"
-        | "assigned"
-        | "unassigned";
       actorId?: string;
-      at?: string;
     }) => {
       if (!payload?.teamId || String(payload.teamId) !== String(id)) return;
       if (
@@ -398,7 +358,7 @@ export default function TeamDetail() {
         const boardData = await getTeamBoard(id);
         setBoard(boardData);
       } catch {
-        // silent fallback, user can still manually refresh
+        // silent fallback
       }
     };
 
@@ -430,31 +390,6 @@ export default function TeamDetail() {
     setFocusTaskIdFromQuery(null);
     void openCommentModal(targetTask);
   }, [board, focusTaskIdFromQuery, commentModalOpen, openCommentModal]);
-
-  const loadTeam = async () => {
-    try {
-      setLoading(true);
-      const [teamData, boardData] = await Promise.all([
-        getTeam(id!),
-        getTeamBoard(id!),
-      ]);
-      setTeam(teamData);
-      setBoard(boardData);
-      const myRoleInTeam = teamData.members.find(
-        (m) => m.userId === currentUserId,
-      )?.role;
-      const canManageInvites = canManageByRole(teamData.teamType, myRoleInTeam);
-
-      if (canManageInvites) {
-        const invites = await listPendingInvites(id!);
-        setPendingInvites(invites);
-      }
-    } catch {
-      message.error("Không thể tải thông tin nhóm");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCreateTeamTask = async (values: {
     title: string;
@@ -531,143 +466,6 @@ export default function TeamDetail() {
     );
   if (!team) return <div>Team không tồn tại</div>;
 
-  const memberColumns = [
-    {
-      title: "Thành viên",
-      key: "member",
-      render: (m: TeamMember) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <Avatar
-            src={m.avatar}
-            style={{ backgroundColor: "var(--color-primary-blue)" }}
-          >
-            {!m.avatar && m.name.charAt(0).toUpperCase()}
-          </Avatar>
-          <div>
-            <div style={{ fontWeight: 500 }}>{m.name}</div>
-            <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
-              {m.email}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Role",
-      key: "role",
-      render: (m: TeamMember) => (
-        <Tag color={roleColors[m.role]}>{roleLabels[m.role]}</Tag>
-      ),
-    },
-    {
-      title: "Vị trí",
-      key: "position",
-      render: (m: TeamMember) => {
-        const canEdit = isAdmin || m.userId === currentUserId;
-        const positionLabel =
-          industryInfo?.positions.find((p) => p.code === m.position)?.label ||
-          m.position ||
-          "-";
-        if (!team?.industry) {
-          return (
-            <span style={{ color: "var(--color-text-secondary)" }}>
-              Team chưa chọn ngành
-            </span>
-          );
-        }
-        if (!canEdit) {
-          return <span>{positionLabel}</span>;
-        }
-        return (
-          <Select
-            size="small"
-            style={{ minWidth: 160 }}
-            allowClear
-            value={m.position || undefined}
-            placeholder="Chọn vị trí"
-            onChange={(val) =>
-              handleUpdateMemberProfile(m.userId, {
-                position: val || null,
-              })
-            }
-            options={(industryInfo?.positions || []).map((p) => ({
-              label: p.label,
-              value: p.code,
-            }))}
-          />
-        );
-      },
-    },
-    {
-      title: "Level",
-      key: "level",
-      render: (m: TeamMember) => {
-        const canEdit = isAdmin || m.userId === currentUserId;
-        const industryLevels = industryInfo?.levels || [];
-        const levelLabel =
-          industryLevels.find((l) => l.code === m.level)?.label ||
-          catalog?.levels.find((l) => l.code === m.level)?.label ||
-          m.level ||
-          "-";
-        if (!team?.industry) return <span>-</span>;
-        if (!canEdit) return <span>{levelLabel}</span>;
-        const availableLevels = industryInfo?.availableLevels || [];
-        const levelOptions =
-          industryLevels.length > 0
-            ? industryLevels.map((l) => ({ label: l.label, value: l.code }))
-            : availableLevels.map((code) => {
-                const info = catalog?.levels.find((l) => l.code === code);
-                return { label: info?.label || code, value: code };
-              });
-        return (
-          <Select
-            size="small"
-            style={{ minWidth: 130 }}
-            allowClear
-            value={m.level || undefined}
-            placeholder="Chọn level"
-            onChange={(val) =>
-              handleUpdateMemberProfile(m.userId, {
-                level: val || null,
-              })
-            }
-            options={levelOptions}
-          />
-        );
-      },
-    },
-    {
-      title: "Tham gia",
-      key: "joinedAt",
-      render: (m: TeamMember) =>
-        new Date(m.joinedAt).toLocaleDateString("vi-VN"),
-    },
-    ...(isAdmin
-      ? [
-          {
-            title: "",
-            key: "actions",
-            render: (m: TeamMember) =>
-              m.role !== "owner" ? (
-                <Popconfirm
-                  title="Xóa thành viên này?"
-                  onConfirm={() => handleRemoveMember(m.userId)}
-                  okText="Xóa"
-                  cancelText="Huỷ"
-                >
-                  <Button
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
-                    size="small"
-                  />
-                </Popconfirm>
-              ) : null,
-          },
-        ]
-      : []),
-  ];
-
   const allTasks = board
     ? [
         ...(board.todo || []),
@@ -726,204 +524,6 @@ export default function TeamDetail() {
     );
   });
 
-  const taskColumns = [
-    {
-      title: "Công việc",
-      dataIndex: "title",
-      key: "title",
-      render: (title: string, task: any) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{title}</div>
-          {task.description && (
-            <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
-              {task.description}
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: "Người thực hiện",
-      key: "assignee",
-      render: (task: any) =>
-        task.teamAssignment ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Avatar
-              size="small"
-              style={{ backgroundColor: "var(--color-primary-blue)" }}
-            >
-              {task.teamAssignment.assigneeName?.charAt(0)}
-            </Avatar>
-            <span style={{ fontSize: 13 }}>
-              {task.teamAssignment.assigneeName}
-            </span>
-          </div>
-        ) : (
-          <span style={{ color: "var(--color-text-tertiary)", fontSize: 13 }}>
-            Chưa phân công
-          </span>
-        ),
-    },
-    {
-      title: "Người giao",
-      key: "reporter",
-      render: (task: any) => {
-        const reporterId = String(task.teamAssignment?.assignedBy || "");
-        const reporter = membersById.get(reporterId);
-        return reporter ? reporter.name : "-";
-      },
-    },
-    {
-      title: "Lịch cá nhân",
-      key: "personalSchedule",
-      render: (task: any) => {
-        if (!isTaskAssignee(task)) {
-          return (
-            <span style={{ color: "var(--color-text-tertiary)", fontSize: 12 }}>
-              Riêng tư
-            </span>
-          );
-        }
-
-        const hasPersonalSchedule =
-          Boolean(task?.scheduledTime?.start) || task?.status === "scheduled";
-        return hasPersonalSchedule ? (
-          <Badge status="processing" text="Đã lên lịch" />
-        ) : (
-          <Badge status="default" text="Chưa lên lịch" />
-        );
-      },
-    },
-    {
-      title: "Trạng thái công việc",
-      dataIndex: "status",
-      key: "status",
-      render: (s: string, task: any) => {
-        const workflowStatus = s === "scheduled" ? "todo" : s;
-        const map: Record<string, string> = {
-          todo: "default",
-          in_progress: "processing",
-          completed: "success",
-          cancelled: "error",
-        };
-        const labels: Record<string, string> = {
-          todo: "Chờ",
-          in_progress: "Đang làm",
-          completed: "Hoàn thành",
-          cancelled: "Huỷ",
-        };
-
-        if (!canUpdateWorkflowStatus()) {
-          return (
-            <Badge
-              status={map[workflowStatus] as any}
-              text={labels[workflowStatus] || workflowStatus}
-            />
-          );
-        }
-
-        return (
-          <Select
-            value={workflowStatus}
-            size="small"
-            style={{ width: 140 }}
-            onChange={(nextStatus) => handleUpdateTaskStatus(task, nextStatus)}
-            options={[
-              { value: "todo", label: "Chờ" },
-              { value: "in_progress", label: "Đang làm" },
-              { value: "completed", label: "Hoàn thành" },
-              { value: "cancelled", label: "Huỷ" },
-            ]}
-          />
-        );
-      },
-    },
-    {
-      title: "Ưu tiên",
-      dataIndex: "priority",
-      key: "priority",
-      render: (p: string) => {
-        const colors: Record<string, string> = {
-          low: "default",
-          medium: "blue",
-          high: "orange",
-          urgent: "red",
-        };
-        return <Tag color={colors[p]}>{p}</Tag>;
-      },
-    },
-    {
-      title: "Bắt đầu",
-      key: "startAt",
-      render: (task: any) =>
-        task?.teamAssignment?.startAt || task?.scheduledTime?.start
-          ? dayjs(
-              task?.teamAssignment?.startAt || task?.scheduledTime?.start,
-            ).format("DD/MM/YYYY HH:mm")
-          : "-",
-    },
-    {
-      title: "Deadline",
-      key: "deadline",
-      render: (task: any) =>
-        task?.deadline ? dayjs(task.deadline).format("DD/MM/YYYY HH:mm") : "-",
-    },
-    {
-      title: "Thao tác",
-      key: "actions",
-      render: (task: any) => {
-        const canManage = canManageTask(task);
-
-        return (
-          <Space>
-            <Button
-              type="text"
-              size="small"
-              icon={<MessageOutlined />}
-              onClick={() => openCommentModal(task)}
-            >
-              Bình luận
-            </Button>
-            {canManage ? (
-              <>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<EditOutlined />}
-                  onClick={() => openEditTaskModal(task)}
-                >
-                  Sửa
-                </Button>
-                <Popconfirm
-                  title="Xóa công việc này?"
-                  okText="Xóa"
-                  cancelText="Hủy"
-                  onConfirm={() => handleDeleteTask(task)}
-                >
-                  <Button
-                    type="text"
-                    danger
-                    size="small"
-                    icon={<DeleteOutlined />}
-                    loading={deletingTaskId === String(task._id || task.id)}
-                  >
-                    Xóa
-                  </Button>
-                </Popconfirm>
-              </>
-            ) : (
-              <span
-                style={{ color: "var(--color-text-tertiary)", fontSize: 12 }}
-              >
-                Chỉ người giao/owner được sửa/xóa
-              </span>
-            )}
-          </Space>
-        );
-      },
-    },
-  ];
-
   return (
     <div className="team-detail-page">
       <div className="team-detail-main">
@@ -968,603 +568,113 @@ export default function TeamDetail() {
               key: "members",
               label: `Thành viên (${team.members.length})`,
               children: (
-                <div>
-                  {isAdmin && (
-                    <div
-                      style={{
-                        marginBottom: 16,
-                        display: "flex",
-                        justifyContent: "flex-end",
-                      }}
-                    >
-                      <Button
-                        type="primary"
-                        icon={<UserAddOutlined />}
-                        onClick={() => setInviteModal(true)}
-                      >
-                        Mời thành viên
-                      </Button>
-                    </div>
-                  )}
-                  <Table
-                    dataSource={team.members}
-                    columns={memberColumns}
-                    rowKey="userId"
-                    pagination={false}
-                    size="middle"
-                  />
-                  {pendingInvites.length > 0 && (
-                    <div style={{ marginTop: 24 }}>
-                      <h4
-                        style={{
-                          marginBottom: 12,
-                          color: "var(--color-text-secondary)",
-                        }}
-                      >
-                        Lời mời đang chờ ({pendingInvites.length})
-                      </h4>
-                      <Table
-                        dataSource={pendingInvites}
-                        rowKey="_id"
-                        size="small"
-                        pagination={false}
-                        columns={[
-                          { title: "Email", dataIndex: "email" },
-                          {
-                            title: "Role",
-                            dataIndex: "role",
-                            render: (r: TeamRole) => (
-                              <Tag color={roleColors[r]}>{roleLabels[r]}</Tag>
-                            ),
-                          },
-                          {
-                            title: "Hết hạn",
-                            dataIndex: "expiresAt",
-                            render: (d: string) =>
-                              new Date(d).toLocaleDateString("vi-VN"),
-                          },
-                          {
-                            title: "",
-                            render: (inv: any) => (
-                              <Popconfirm
-                                title="Thu hồi lời mời?"
-                                onConfirm={() => handleRevokeInvite(inv._id)}
-                                okText="Thu hồi"
-                                cancelText="Huỷ"
-                              >
-                                <Button type="text" danger size="small">
-                                  Thu hồi
-                                </Button>
-                              </Popconfirm>
-                            ),
-                          },
-                        ]}
-                      />
-                    </div>
-                  )}
-                </div>
+                <TeamMembersTab
+                  team={team}
+                  currentUserId={currentUserId}
+                  isAdmin={isAdmin}
+                  catalog={catalog}
+                  industryInfo={industryInfo}
+                  pendingInvites={pendingInvites}
+                  onOpenInviteModal={() => setInviteModal(true)}
+                  onUpdateMemberProfile={handleUpdateMemberProfile}
+                  onRemoveMember={handleRemoveMember}
+                  onRevokeInvite={handleRevokeInvite}
+                />
               ),
             },
             {
               key: "tasks",
               label: `Công việc (${allTasks.length})`,
               children: (
-                <>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 12,
-                      marginBottom: 16,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <Space wrap>
-                      <Input
-                        placeholder="Tìm theo tên công việc"
-                        value={taskKeyword}
-                        onChange={(e) => setTaskKeyword(e.target.value)}
-                        style={{ width: 220 }}
-                      />
-                      <Select
-                        value={taskStatusFilter}
-                        onChange={setTaskStatusFilter}
-                        style={{ width: 150 }}
-                      >
-                        <Select.Option value="all">
-                          Tất cả trạng thái
-                        </Select.Option>
-                        <Select.Option value="todo">Chờ</Select.Option>
-                        <Select.Option value="in_progress">
-                          Đang làm
-                        </Select.Option>
-                        <Select.Option value="completed">
-                          Hoàn thành
-                        </Select.Option>
-                        <Select.Option value="cancelled">Huỷ</Select.Option>
-                      </Select>
-                      <Select
-                        value={taskAssigneeFilter}
-                        onChange={setTaskAssigneeFilter}
-                        style={{ width: 170 }}
-                      >
-                        <Select.Option value="all">
-                          Tất cả người làm
-                        </Select.Option>
-                        {team.members.map((m) => (
-                          <Select.Option key={m.userId} value={m.userId}>
-                            {m.name}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                      <Select
-                        value={taskReporterFilter}
-                        onChange={setTaskReporterFilter}
-                        style={{ width: 170 }}
-                      >
-                        <Select.Option value="all">
-                          Tất cả người giao
-                        </Select.Option>
-                        {team.members.map((m) => (
-                          <Select.Option key={m.userId} value={m.userId}>
-                            {m.name}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                      <DatePicker.RangePicker
-                        showTime
-                        value={taskStartRange as any}
-                        onChange={(value) => setTaskStartRange(value as any)}
-                        format="DD/MM/YYYY HH:mm"
-                        placeholder={["Bắt đầu từ", "Bắt đầu đến"]}
-                      />
-                      <DatePicker.RangePicker
-                        showTime
-                        value={taskDeadlineRange as any}
-                        onChange={(value) => setTaskDeadlineRange(value as any)}
-                        format="DD/MM/YYYY HH:mm"
-                        placeholder={["Deadline từ", "Deadline đến"]}
-                      />
-                    </Space>
-
-                    <Button
-                      type="primary"
-                      onClick={() => {
-                        if (!canCreateTeamTask) {
-                          message.warning(
-                            "Viewer không thể tạo công việc nhóm",
-                          );
-                          return;
-                        }
-                        setTaskModalOpen(true);
-                      }}
-                    >
-                      Thêm công việc nhóm
-                    </Button>
-                  </div>
-
-                  <Table
-                    dataSource={filteredTasks}
-                    columns={taskColumns}
-                    rowKey="_id"
-                    size="middle"
-                    pagination={{ pageSize: 10 }}
-                    locale={{
-                      emptyText: (
-                        <Empty description="Chưa có công việc nào được phân công" />
-                      ),
-                    }}
-                  />
-                </>
+                <TeamTasksTab
+                  team={team}
+                  membersById={membersById}
+                  filteredTasks={filteredTasks}
+                  taskKeyword={taskKeyword}
+                  onTaskKeywordChange={setTaskKeyword}
+                  taskStatusFilter={taskStatusFilter}
+                  onTaskStatusFilterChange={setTaskStatusFilter}
+                  taskAssigneeFilter={taskAssigneeFilter}
+                  onTaskAssigneeFilterChange={setTaskAssigneeFilter}
+                  taskReporterFilter={taskReporterFilter}
+                  onTaskReporterFilterChange={setTaskReporterFilter}
+                  taskStartRange={taskStartRange}
+                  onTaskStartRangeChange={setTaskStartRange}
+                  taskDeadlineRange={taskDeadlineRange}
+                  onTaskDeadlineRangeChange={setTaskDeadlineRange}
+                  canCreateTeamTask={canCreateTeamTask}
+                  onOpenCreateTaskModal={() => setTaskModalOpen(true)}
+                  isTaskAssignee={isTaskAssignee}
+                  canManageTask={canManageTask}
+                  canUpdateWorkflowStatus={canUpdateWorkflowStatus}
+                  deletingTaskId={deletingTaskId}
+                  onUpdateTaskStatus={handleUpdateTaskStatus}
+                  onOpenCommentModal={openCommentModal}
+                  onOpenEditTaskModal={openEditTaskModal}
+                  onDeleteTask={handleDeleteTask}
+                />
               ),
             },
           ]}
         />
       </div>
 
-      <Modal
-        title="Tạo công việc nhóm"
-        open={taskModalOpen}
-        onCancel={() => {
+      <TeamTaskModals
+        team={team}
+        currentUser={currentUser}
+        currentUserId={currentUserId}
+        createOpen={taskModalOpen}
+        onCloseCreate={() => {
           setTaskModalOpen(false);
           taskForm.resetFields();
         }}
-        onOk={() => taskForm.submit()}
-        confirmLoading={creatingTask}
-        okText="Tạo"
-        cancelText="Huỷ"
-      >
-        <Form
-          form={taskForm}
-          layout="vertical"
-          onFinish={handleCreateTeamTask}
-          initialValues={{
-            status: "todo",
-            priority: "medium",
-            assigneeId: currentUserId,
-          }}
-        >
-          <Form.Item
-            name="title"
-            label="Tên công việc"
-            rules={[{ required: true, message: "Vui lòng nhập tên công việc" }]}
-          >
-            <Input placeholder="Ví dụ: Chuẩn bị báo cáo sprint" />
-          </Form.Item>
-
-          <Form.Item name="description" label="Mô tả">
-            <Input.TextArea
-              rows={3}
-              placeholder="Mô tả output mong đợi, phạm vi và tiêu chí hoàn thành"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="status"
-            label="Trạng thái"
-            rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-          >
-            <Select>
-              <Select.Option value="todo">Chờ</Select.Option>
-              <Select.Option value="in_progress">Đang làm</Select.Option>
-              <Select.Option value="completed">Hoàn thành</Select.Option>
-              <Select.Option value="cancelled">Huỷ</Select.Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="priority" label="Độ ưu tiên">
-            <Select>
-              <Select.Option value="low">Thấp</Select.Option>
-              <Select.Option value="medium">Trung bình</Select.Option>
-              <Select.Option value="high">Cao</Select.Option>
-              <Select.Option value="urgent">Khẩn cấp</Select.Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="assigneeId"
-            label="Người thực hiện"
-            rules={[
-              { required: true, message: "Vui lòng chọn người thực hiện" },
-            ]}
-          >
-            <Select>
-              {team.members.map((m) => (
-                <Select.Option key={m.userId} value={m.userId}>
-                  {m.name} ({m.email})
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item label="Người giao việc">
-            <Input
-              value={currentUser?.name || currentUser?.email || "Bạn"}
-              disabled
-            />
-          </Form.Item>
-
-          <Form.Item name="startAt" label="Thời gian bắt đầu">
-            <DatePicker
-              showTime
-              style={{ width: "100%" }}
-              format="DD/MM/YYYY HH:mm"
-            />
-          </Form.Item>
-
-          <Form.Item name="deadline" label="Deadline">
-            <DatePicker
-              showTime
-              style={{ width: "100%" }}
-              format="DD/MM/YYYY HH:mm"
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title="Chỉnh sửa công việc nhóm"
-        open={taskEditModalOpen}
-        onCancel={() => {
+        createForm={taskForm}
+        creatingTask={creatingTask}
+        onCreateTask={handleCreateTeamTask}
+        editOpen={taskEditModalOpen}
+        onCloseEdit={() => {
           setTaskEditModalOpen(false);
           setEditingTask(null);
           taskEditForm.resetFields();
         }}
-        onOk={() => taskEditForm.submit()}
-        confirmLoading={updatingTask}
-        okText="Lưu"
-        cancelText="Huỷ"
-      >
-        <Form
-          form={taskEditForm}
-          layout="vertical"
-          onFinish={handleEditTeamTask}
-        >
-          <Form.Item
-            name="title"
-            label="Tên công việc"
-            rules={[{ required: true, message: "Vui lòng nhập tên công việc" }]}
-          >
-            <Input />
-          </Form.Item>
+        editForm={taskEditForm}
+        updatingTask={updatingTask}
+        onEditTask={handleEditTeamTask}
+      />
 
-          <Form.Item name="description" label="Mô tả">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-
-          <Form.Item name="status" label="Trạng thái">
-            <Select>
-              <Select.Option value="todo">Chờ</Select.Option>
-              <Select.Option value="in_progress">Đang làm</Select.Option>
-              <Select.Option value="completed">Hoàn thành</Select.Option>
-              <Select.Option value="cancelled">Huỷ</Select.Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="priority" label="Độ ưu tiên">
-            <Select>
-              <Select.Option value="low">Thấp</Select.Option>
-              <Select.Option value="medium">Trung bình</Select.Option>
-              <Select.Option value="high">Cao</Select.Option>
-              <Select.Option value="urgent">Khẩn cấp</Select.Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="assigneeId" label="Người thực hiện">
-            <Select>
-              {team.members.map((m) => (
-                <Select.Option key={m.userId} value={m.userId}>
-                  {m.name} ({m.email})
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="startAt" label="Bắt đầu">
-            <DatePicker
-              showTime
-              style={{ width: "100%" }}
-              format="DD/MM/YYYY HH:mm"
-            />
-          </Form.Item>
-
-          <Form.Item name="deadline" label="Deadline">
-            <DatePicker
-              showTime
-              style={{ width: "100%" }}
-              format="DD/MM/YYYY HH:mm"
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
-
-      <Modal
-        title={
-          commentTask
-            ? `Bình luận: ${commentTask.title}`
-            : "Bình luận công việc"
-        }
+      <TeamTaskCommentsModal
         open={commentModalOpen}
-        onCancel={() => {
+        commentTask={commentTask}
+        commentText={commentText}
+        onCommentTextChange={setCommentText}
+        commentItems={commentItems}
+        commentLoading={commentLoading}
+        commentSubmitting={commentSubmitting}
+        onClose={() => {
           setCommentModalOpen(false);
           setCommentTask(null);
           setCommentText("");
           setCommentItems([]);
         }}
-        footer={null}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <Input.TextArea
-            rows={3}
-            placeholder="Nhập bình luận... (gợi ý mention: @email hoặc @tenkhongdau)"
-            value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
-            maxLength={2000}
-            showCount
-          />
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button
-              type="primary"
-              onClick={handleCreateComment}
-              loading={commentSubmitting}
-            >
-              Gửi bình luận
-            </Button>
-          </div>
+        onSubmitComment={handleCreateComment}
+      />
 
-          <Divider style={{ margin: "8px 0" }} />
-
-          <Spin spinning={commentLoading}>
-            {commentItems.length === 0 ? (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="Chưa có bình luận"
-              />
-            ) : (
-              <div style={{ maxHeight: 320, overflowY: "auto" }}>
-                {commentItems.map((comment) => (
-                  <div
-                    key={comment.id}
-                    style={{
-                      padding: "8px 10px",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: 8,
-                      marginBottom: 8,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: 12,
-                        color: "var(--color-text-secondary)",
-                        marginBottom: 4,
-                      }}
-                    >
-                      <strong style={{ color: "var(--color-text-primary)" }}>
-                        {comment.authorName}
-                      </strong>
-                      <span>
-                        {new Date(comment.createdAt).toLocaleString("vi-VN")}
-                      </span>
-                    </div>
-                    <div style={{ whiteSpace: "pre-wrap" }}>
-                      {comment.content}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Spin>
-        </div>
-      </Modal>
-
-      <Modal
-        title="Mời thành viên"
+      <InviteMemberModal
         open={inviteModal}
+        form={inviteForm}
+        inviting={inviting}
+        lookupResult={lookupResult}
+        lookupLoading={lookupLoading}
+        lookupError={lookupError}
+        onEmailChange={handleEmailChange}
+        onFinish={handleInvite}
         onCancel={() => {
           setInviteModal(false);
           inviteForm.resetFields();
           setLookupResult(null);
           setLookupError(null);
         }}
-        footer={null}
-      >
-        <Form
-          form={inviteForm}
-          layout="vertical"
-          onFinish={handleInvite}
-          style={{ marginTop: 8 }}
-        >
-          <Form.Item
-            name="email"
-            label="Email người được mời"
-            rules={[
-              {
-                required: true,
-                type: "email",
-                message: "Vui lòng nhập email hợp lệ",
-              },
-            ]}
-          >
-            <Input
-              placeholder="Ví dụ: baoawm1@gmail.com (không cần có tài khoản sẵn)"
-              onChange={(e) => handleEmailChange(e.target.value)}
-              suffix={
-                lookupLoading ? (
-                  <LoadingOutlined
-                    style={{ color: "var(--color-primary-blue)" }}
-                  />
-                ) : null
-              }
-            />
-          </Form.Item>
-
-          {/* User preview - like Jira */}
-          {lookupResult && (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                padding: "10px 14px",
-                background: "var(--color-very-light-blue)",
-                borderRadius: 8,
-                marginBottom: 16,
-                border: "1px solid var(--color-lighter-blue)",
-              }}
-            >
-              <Avatar
-                src={lookupResult.avatar}
-                size={40}
-                style={{
-                  backgroundColor: "var(--color-primary-blue)",
-                  flexShrink: 0,
-                }}
-              >
-                {!lookupResult.avatar &&
-                  lookupResult.name.slice(0, 2).toUpperCase()}
-              </Avatar>
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    fontWeight: 600,
-                    fontSize: 14,
-                    color: "var(--color-text-primary)",
-                  }}
-                >
-                  {lookupResult.name}
-                </div>
-                <div
-                  style={{ fontSize: 12, color: "var(--color-text-secondary)" }}
-                >
-                  {lookupResult.email}
-                </div>
-              </div>
-              <CheckCircleFilled
-                style={{ color: "var(--color-success)", fontSize: 18 }}
-              />
-            </div>
-          )}
-
-          {lookupError && (
-            <div
-              style={{
-                padding: "8px 12px",
-                background: "#fffbe6",
-                border: "1px solid #ffe58f",
-                borderRadius: 6,
-                fontSize: 13,
-                color: "#ad6800",
-                marginBottom: 16,
-              }}
-            >
-              {lookupError}
-            </div>
-          )}
-
-          <Form.Item name="role" label="Vai trò trong nhóm" initialValue="member">
-            <Select>
-              <Select.Option value="admin">
-                👑 Trưởng nhóm (Leader / Admin) — Quản lý nhóm, phân chia công việc
-              </Select.Option>
-              <Select.Option value="member">
-                👤 Thành viên (Member) — Nhận việc và làm việc
-              </Select.Option>
-              <Select.Option value="viewer">
-                👁️ Người xem (Viewer) — Chỉ xem tiến độ công việc
-              </Select.Option>
-            </Select>
-          </Form.Item>
-
-          <div
-            style={{
-              fontSize: 12,
-              color: "var(--color-text-secondary)",
-              marginBottom: 16,
-            }}
-          >
-            Lời mời sẽ được gửi qua email. Người được mời cần xác nhận để tham
-            gia nhóm.
-          </div>
-
-          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button
-              onClick={() => {
-                setInviteModal(false);
-                inviteForm.resetFields();
-                setLookupResult(null);
-                setLookupError(null);
-              }}
-            >
-              Huỷ
-            </Button>
-            <Button type="primary" htmlType="submit" loading={inviting}>
-              Gửi lời mời
-            </Button>
-          </div>
-        </Form>
-      </Modal>
+      />
     </div>
   );
 }

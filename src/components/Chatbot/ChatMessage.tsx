@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -22,6 +23,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   chat,
   onAskAboutSelection,
 }) => {
+  const navigate = useNavigate();
   const isBot = chat.role === "model";
   const messageRef = useRef<HTMLDivElement>(null);
   const [popup, setPopup] = useState<{
@@ -131,6 +133,34 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
                   h2: ({ ...props }) => <h2 className="chat-h2" {...props} />,
                   h3: ({ ...props }) => <h3 className="chat-h3" {...props} />,
                   hr: ({ ...props }) => <hr className="chat-hr" {...props} />,
+                  a: ({ href, children, ...props }) => {
+                    if (href && href.startsWith("/")) {
+                      return (
+                        <a
+                          href={href}
+                          className="chat-internal-link"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigate(href);
+                          }}
+                          {...props}
+                        >
+                          {children}
+                        </a>
+                      );
+                    }
+                    return (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="chat-external-link"
+                        {...props}
+                      >
+                        {children}
+                      </a>
+                    );
+                  },
                 }}
               >
                 {chat.text || ""}
