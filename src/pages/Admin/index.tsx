@@ -36,6 +36,8 @@ import {
   type AdminUserItem,
   type AdminDashboardStats,
 } from "../../services/adminServices";
+import { KnowledgeBaseDrawer } from "../Chat/components/KnowledgeBaseDrawer";
+import { GuideIcon } from "../../components/Icons/AppIcons";
 import "./Admin.scss";
 
 const { Option } = Select;
@@ -55,6 +57,7 @@ export default function Admin() {
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [selectedRole, setSelectedRole] = useState<string>("all");
+  const [kbDrawerOpen, setKbDrawerOpen] = useState(false);
 
   const isAdmin = currentUser?.role === "admin";
 
@@ -302,7 +305,20 @@ export default function Admin() {
               </p>
             </div>
           </div>
-          <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Button
+              type="primary"
+              icon={<GuideIcon size={15} />}
+              onClick={() => setKbDrawerOpen(true)}
+              style={{
+                borderRadius: 8,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              Kho Tài Liệu AI (RAG)
+            </Button>
             <Button
               icon={<ReloadOutlined />}
               onClick={() => {
@@ -412,6 +428,11 @@ export default function Admin() {
           }}
         />
       </div>
+
+      <KnowledgeBaseDrawer
+        open={kbDrawerOpen}
+        onClose={() => setKbDrawerOpen(false)}
+      />
     </div>
   );
 }

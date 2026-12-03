@@ -358,6 +358,11 @@ export const useCalendarData = (
               routineEvents.push({
                 id: `routine-${routine._id}-${day.format("YYYY-MM-DD")}-${sliceIdx}`,
                 routineId: routine._id,
+                routineStartTime: routine.startTime,
+                routineEndTime: routine.endTime,
+                linkedTeamIds: (routine.linkedTeamIds || []).map((id) =>
+                  String(id),
+                ),
                 title: routine.title,
                 start: slice.start,
                 end: slice.end,

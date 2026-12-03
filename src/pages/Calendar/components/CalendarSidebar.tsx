@@ -1,10 +1,10 @@
 import {
-  LeftOutlined,
-  RightOutlined,
-  PlusOutlined,
-  ClockCircleOutlined,
-  SyncOutlined,
-} from "@ant-design/icons";
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  ClockIcon,
+  RepeatIcon,
+} from "../../../components/Icons/AppIcons";
 import dayjs from "dayjs";
 import type { CalendarEvent } from "../types";
 
@@ -50,21 +50,21 @@ export const CalendarSidebar: React.FC<CalendarSidebarProps> = ({
   return (
     <aside className="calendar-sidebar">
       <button className="sidebar-create-btn" onClick={onCreateClick}>
-        <PlusOutlined /> Tạo
+        <PlusIcon size={17} /> <span>Tạo</span>
       </button>
 
       <button
         className="sidebar-availability-btn"
         onClick={onOpenAvailabilitySettings}
       >
-        <ClockCircleOutlined /> Lịch rảnh
+        <ClockIcon size={17} /> <span>Lịch rảnh</span>
       </button>
 
       <button
         className="sidebar-routine-btn"
         onClick={onOpenRoutinesModal}
       >
-        <SyncOutlined /> Lịch hàng ngày (Routines)
+        <RepeatIcon size={17} /> <span>Lịch hàng ngày (Routines)</span>
       </button>
 
       {/* Mini Calendar */}
@@ -79,12 +79,12 @@ export const CalendarSidebar: React.FC<CalendarSidebarProps> = ({
                 setMiniCalendarMonth((m) => m.subtract(1, "month"))
               }
             >
-              <LeftOutlined />
+              <ChevronLeftIcon size={15} />
             </button>
             <button
               onClick={() => setMiniCalendarMonth((m) => m.add(1, "month"))}
             >
-              <RightOutlined />
+              <ChevronRightIcon size={15} />
             </button>
           </div>
         </div>

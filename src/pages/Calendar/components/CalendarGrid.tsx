@@ -3,9 +3,9 @@ import { Card, Row, Col, Statistic, Tooltip } from "antd";
 import {
   CalendarOutlined,
   ClockCircleOutlined,
-  RobotOutlined,
   CheckCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import dayjs from "dayjs";
 import type { CalendarEvent } from "../types";
 
@@ -209,7 +209,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
               title="AI"
               value={aiAssistedTasks}
               valueStyle={{ color: "#722ed1" }}
-              prefix={<RobotOutlined />}
+              prefix={<SparklesIcon size={18} />}
             />
           </Card>
         </Col>
@@ -391,7 +391,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                             {event.end.format("HH:mm")}
                           </div>
                           {event.aiScheduled && (
-                            <RobotOutlined className="event-ai-icon" />
+                            <SparklesIcon size={13} className="event-ai-icon" />
                           )}
                         </div>
                       </Tooltip>

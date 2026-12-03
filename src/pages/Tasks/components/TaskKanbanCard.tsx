@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Tag, Typography, Avatar, Tooltip, Dropdown, Button, Space } from "antd";
 import type { MenuProps } from "antd";
 import {
-  RobotOutlined,
   CalendarOutlined,
   MoreOutlined,
   EditOutlined,
@@ -10,6 +9,7 @@ import {
   CheckCircleOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import type { TaskItem } from "../types";
 
 const { Text } = Typography;
@@ -76,7 +76,7 @@ export const TaskKanbanCard: React.FC<TaskKanbanCardProps> = ({
     },
     {
       key: "breakdown",
-      icon: <RobotOutlined />,
+      icon: <SparklesIcon size={14} />,
       label: "AI Breakdown",
       onClick: () => onBreakdownClick(task),
     },
@@ -193,7 +193,10 @@ export const TaskKanbanCard: React.FC<TaskKanbanCardProps> = ({
         </Text>
         {task.aiAssisted && (
           <Tooltip title="AI đã hỗ trợ phân rã">
-            <RobotOutlined style={{ color: "#1677ff", fontSize: 14, marginTop: 3 }} />
+            <SparklesIcon
+              size={14}
+              style={{ color: "#0f7985", marginTop: 3 }}
+            />
           </Tooltip>
         )}
       </div>

@@ -125,13 +125,13 @@ export default function InviteMemberModal({
         <Form.Item name="role" label="Vai trò trong nhóm" initialValue="member">
           <Select>
             <Select.Option value="admin">
-              👑 Trưởng nhóm (Leader / Admin) — Quản lý nhóm, phân chia công việc
+              Trưởng nhóm (Leader / Admin) — Quản lý nhóm, phân chia công việc
             </Select.Option>
             <Select.Option value="member">
-              👤 Thành viên (Member) — Nhận việc và làm việc
+              Thành viên (Member) — Nhận việc và làm việc
             </Select.Option>
             <Select.Option value="viewer">
-              👁️ Người xem (Viewer) — Chỉ xem tiến độ công việc
+              Người xem (Viewer) — Chỉ xem tiến độ công việc
             </Select.Option>
           </Select>
         </Form.Item>

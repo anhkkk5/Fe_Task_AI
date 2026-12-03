@@ -9,13 +9,13 @@ import {
 } from "antd";
 import {
   SendOutlined,
-  RobotOutlined,
   UserOutlined,
   CheckOutlined,
   ThunderboltOutlined,
   HistoryOutlined,
   AimOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -219,7 +219,7 @@ export const TaskCopilotChat: React.FC<TaskCopilotChatProps> = ({
       {/* Copilot Header */}
       <div className="copilot-header">
         <div className="copilot-title">
-          <RobotOutlined style={{ color: "#10b981", fontSize: 18 }} />
+          <SparklesIcon size={18} style={{ color: "#0f7985" }} />
           <span>Task Copilot</span>
           <span className="ai-badge">OpenAI gpt-4o-mini</span>
         </div>
@@ -315,7 +315,7 @@ export const TaskCopilotChat: React.FC<TaskCopilotChatProps> = ({
               <div
                 className={`avatar-wrap ${msg.role === "user" ? "user-avatar" : "ai-avatar"}`}
               >
-                {msg.role === "user" ? <UserOutlined /> : <RobotOutlined />}
+                {msg.role === "user" ? <UserOutlined /> : <SparklesIcon size={15} />}
               </div>
 
               <div className="chat-bubble">

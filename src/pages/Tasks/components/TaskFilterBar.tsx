@@ -3,11 +3,11 @@ import { Input, Select, Button, Segmented, DatePicker } from "antd";
 import {
   SearchOutlined,
   FilterOutlined,
-  ScheduleOutlined,
   PlusOutlined,
   BarsOutlined,
   AppstoreOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import type dayjs from "dayjs";
 
 const { Option } = Select;
@@ -97,7 +97,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         <Button
           id="tour-ai-scheduler"
           className="ai-gradient-btn tasks-toolbar-ai-btn"
-          icon={<ScheduleOutlined />}
+          icon={<SparklesIcon size={15} />}
           onClick={onOpenScheduler}
         >
           <span className="btn-label-full">AI Tối Ưu Lịch</span>

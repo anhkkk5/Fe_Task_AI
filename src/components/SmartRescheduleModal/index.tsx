@@ -14,10 +14,10 @@ import {
 import {
   ClockCircleOutlined,
   CalendarOutlined,
-  RobotOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 import dayjs from "dayjs";
 
 const { Text } = Typography;
@@ -170,7 +170,7 @@ export default function SmartRescheduleModal({
     <Modal
       title={
         <Space>
-          <RobotOutlined className="ai-icon" />
+          <SparklesIcon size={18} className="ai-icon" />
           <span>AI Đề xuất lịch mới</span>
         </Space>
       }

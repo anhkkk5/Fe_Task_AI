@@ -135,15 +135,15 @@ export default function TeamDetail() {
 
   const handleUpdateMemberProfile = async (
     memberId: string,
-    patch: { position?: string | null; level?: string | null },
+    patch: { position?: string | null },
   ) => {
     try {
       const updated = await updateMemberProfile(id!, memberId, patch);
       setTeam(updated);
-      message.success("Đã cập nhật vị trí / level");
+      message.success("Đã cập nhật vị trí");
     } catch (err: any) {
       message.error(
-        err?.response?.data?.message || "Không thể cập nhật vị trí / level",
+        err?.response?.data?.message || "Không thể cập nhật vị trí",
       );
     }
   };
@@ -572,7 +572,6 @@ export default function TeamDetail() {
                   team={team}
                   currentUserId={currentUserId}
                   isAdmin={isAdmin}
-                  catalog={catalog}
                   industryInfo={industryInfo}
                   pendingInvites={pendingInvites}
                   onOpenInviteModal={() => setInviteModal(true)}

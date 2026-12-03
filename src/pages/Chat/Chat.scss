@@ -846,3 +846,180 @@
     padding: 18px 12px 10px;
   }
 }
+
+/* ─── AI Agent: Knowledge Base & Tool Trace / Citations ─── */
+.chat-sidebar .sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-docs-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #d5ecef;
+  background: #f3fbfc;
+  color: #0f7985;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  &:hover {
+    background: #e4f6f8;
+    border-color: #9dd9e0;
+  }
+}
+
+.welcome-kb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #bce4e9;
+  background: #eef9fb;
+  color: #0f7985;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+
+  &:hover {
+    background: #dcf3f6;
+  }
+}
+
+.agent-trace-wrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-trace-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .agent-trace-name {
+    font-weight: 600;
+    color: #0f7985;
+  }
+
+  .agent-trace-meta {
+    color: #64748b;
+  }
+
+  .agent-trace-caret {
+    color: #94a3b8;
+    font-size: 11px;
+  }
+}
+
+.agent-trace-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #fcfdfd;
+  font-size: 12px;
+
+  .agent-trace-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+
+      &.ok {
+        background: #10b981;
+      }
+      &.err {
+        background: #ef4444;
+      }
+    }
+
+    .step-label {
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .step-summary {
+      color: #64748b;
+    }
+  }
+}
+
+.agent-citations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  .citations-label {
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .citation-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid #d5ecef;
+    background: #f4fbfc;
+    color: #0f7985;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover {
+      background: #e2f5f8;
+      border-color: #8fd2da;
+    }
+
+    .citation-title {
+      font-weight: 500;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .citation-route {
+      color: #64748b;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px;
+    }
+  }
+}

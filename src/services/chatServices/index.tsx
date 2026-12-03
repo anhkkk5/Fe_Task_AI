@@ -13,12 +13,50 @@ export interface AiConversation {
   createdAt: string;
 }
 
+export interface AgentCitation {
+  id: string;
+  title: string;
+  module: string;
+  route: string;
+  file: string;
+  score: number;
+  snippet?: string;
+}
+
+export interface AgentTraceStep {
+  tool: string;
+  label: string;
+  summary: string;
+  status: "ok" | "error";
+}
+
+export interface AgentTrace {
+  agentName: string;
+  route: string;
+  retrievalMode?: string;
+  sources: AgentCitation[];
+  steps: AgentTraceStep[];
+}
+
+export interface KbDocSummary {
+  id: string;
+  title: string;
+  module: "tasks" | "calendar" | "teams" | "notifications" | "chat-and-profile" | "system";
+  route: string;
+  source: "system" | "custom";
+  file?: string;
+  chunksCount: number;
+  preview: string;
+  updatedAt?: string;
+}
+
 export interface AiMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   createdAt: string;
   tokens?: number;
+  agentTrace?: AgentTrace;
 }
 
 export const getConversations = async (): Promise<{
@@ -59,8 +97,34 @@ export const sendChatMessage = async (params: {
 }): Promise<{
   reply: string;
   conversationId: string;
+  route?: string;
+  agentTrace?: AgentTrace;
+  tasksCreated?: number;
+  cached?: boolean;
 }> => {
   return await post("/ai/chat", params, { timeout: 60000 });
+};
+
+export const listKbDocs = async (): Promise<{
+  docs: KbDocSummary[];
+  totalChunks: number;
+}> => {
+  return await get("/ai/kb/docs");
+};
+
+export const createKbDoc = async (payload: {
+  title: string;
+  module?: KbDocSummary["module"];
+  route?: string;
+  content: string;
+}): Promise<{ doc: KbDocSummary; message: string }> => {
+  return await post("/ai/kb/docs", payload);
+};
+
+export const deleteKbDoc = async (
+  id: string,
+): Promise<{ success: boolean; message: string }> => {
+  return await del(`/ai/kb/docs/${id}`);
 };
 
 export const getOrCreateConversationByParent = async (

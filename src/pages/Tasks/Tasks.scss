@@ -70,8 +70,21 @@
       }
 
       .ai-badge {
-        color: var(--color-primary-blue);
-        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(26, 160, 176, 0.1);
+        color: #0f7985;
+        flex-shrink: 0;
+        transition: background 0.18s ease, transform 0.18s ease;
+
+        &:hover {
+          background: rgba(26, 160, 176, 0.18);
+          transform: scale(1.06);
+        }
       }
     }
 
@@ -189,18 +202,19 @@
 
   .tasks-toolbar-search {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    flex: 1 1 280px;
+    flex: 1 1 360px;
     min-width: 0;
 
     > .ant-input-affix-wrapper {
-      flex: 1 1 auto;
-      min-width: 0;
+      flex: 1 1 180px;
+      min-width: 160px;
     }
 
     .tasks-toolbar-select {
-      width: 180px;
+      width: 170px;
       flex-shrink: 0;
     }
   }
@@ -221,6 +235,58 @@
   /* Desktop: show full labels, hide short */
   .btn-label-short {
     display: none;
+  }
+}
+
+/* Quick Add 1-line bar (Zero-friction task capture) */
+.quick-task-bar {
+  background: var(--color-white);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+
+  .quick-task-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+    .quick-task-input {
+      flex: 1 1 320px;
+      border-radius: 10px;
+    }
+
+    .quick-task-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+
+      .ant-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 10px;
+      }
+    }
+  }
+
+  .quick-task-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+
+    .preview-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-right: 2px;
+    }
   }
 }
 

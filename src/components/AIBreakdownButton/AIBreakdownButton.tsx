@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button, message, Space } from "antd";
-import { RobotOutlined, ReloadOutlined } from "@ant-design/icons";
+import { ReloadOutlined } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 import { triggerAiBreakdown } from "../../services/taskServices";
 import type { Subtask } from "../../services/taskServices";
 
@@ -44,7 +45,7 @@ const AIBreakdownButton: React.FC<AIBreakdownButtonProps> = ({
     <Space>
       <Button
         type={hasExistingBreakdown ? "default" : "primary"}
-        icon={hasExistingBreakdown ? <ReloadOutlined /> : <RobotOutlined />}
+        icon={hasExistingBreakdown ? <ReloadOutlined /> : <SparklesIcon size={14} />}
         loading={loading}
         disabled={disabled}
         onClick={handleClick}

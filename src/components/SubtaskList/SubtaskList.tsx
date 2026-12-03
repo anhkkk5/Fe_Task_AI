@@ -1,6 +1,7 @@
 import React from "react";
 import { Alert, Typography, Space } from "antd";
-import { RobotOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import { ClockCircleOutlined } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 import SubtaskItem from "./SubtaskItem";
 import type { Subtask, SubtaskStatus } from "../../services/taskServices";
 
@@ -31,7 +32,7 @@ const SubtaskList: React.FC<SubtaskListProps> = ({
     <div style={{ marginTop: 12 }}>
       {/* Header */}
       <Space style={{ marginBottom: 8 }}>
-        <RobotOutlined style={{ color: "#1677ff" }} />
+        <SparklesIcon size={15} style={{ color: "#0f7985" }} />
         <Text strong style={{ fontSize: 13 }}>
           AI Breakdown ({subtasks.length} bước)
         </Text>

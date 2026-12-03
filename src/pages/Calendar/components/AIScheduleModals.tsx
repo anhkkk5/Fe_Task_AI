@@ -16,12 +16,12 @@ import {
 import {
   BulbOutlined,
   SyncOutlined,
-  RobotOutlined,
   CheckCircleOutlined,
   ExperimentOutlined,
   WarningOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import type {
   AIScheduleResponse,
   TaskEstimationMeta,
@@ -164,7 +164,7 @@ export const AIScheduleModal: React.FC<AIScheduleModalProps> = ({
     <Modal
       title={
         <Space>
-          <RobotOutlined /> Lịch trình tối ưu từ AI
+          <SparklesIcon size={18} /> Lịch trình tối ưu từ AI
         </Space>
       }
       open={open}

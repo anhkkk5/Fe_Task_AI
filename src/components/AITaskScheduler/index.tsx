@@ -20,7 +20,6 @@ import {
   Progress,
 } from "antd";
 import {
-  RobotOutlined,
   CalendarOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
@@ -28,6 +27,7 @@ import {
   ExperimentOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 import dayjs from "dayjs";
 import type {
   TaskEstimationMeta,
@@ -271,7 +271,7 @@ export default function AITaskScheduler({
     <Modal
       title={
         <Space>
-          <RobotOutlined className="ai-icon" />
+          <SparklesIcon size={18} className="ai-icon" />
           <span>AI Tối Ưu Lịch Làm Việc</span>
         </Space>
       }
@@ -474,7 +474,7 @@ export default function AITaskScheduler({
             <Button onClick={handleClose}>Hủy</Button>
             <Button
               type="primary"
-              icon={<RobotOutlined />}
+              icon={<SparklesIcon size={15} />}
               loading={loading}
               onClick={handleGenerateSchedule}
               disabled={selectedTasks.length === 0}

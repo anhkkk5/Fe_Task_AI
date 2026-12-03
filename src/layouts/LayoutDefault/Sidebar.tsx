@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Avatar, Badge, Dropdown, Tooltip } from "antd";
+import { Avatar, Dropdown, Tooltip } from "antd";
 import {
-  CheckSquareOutlined,
-  TeamOutlined,
-  CalendarOutlined,
-  BellOutlined,
-  RobotOutlined,
-  LogoutOutlined,
-  UserOutlined,
-  MenuFoldOutlined,
-  MenuOutlined,
-  CloseOutlined,
-  StarFilled,
-  BookOutlined,
-  SafetyCertificateOutlined,
-} from "@ant-design/icons";
+  GuideIcon,
+  TasksIcon,
+  TeamsIcon,
+  CalendarIcon,
+  BellIcon,
+  ChatBubbleIcon,
+  SparklesIcon,
+  ShieldCheckIcon,
+  PanelLeftCloseIcon,
+  MenuIcon,
+  CloseIcon,
+  UserIcon,
+  LogOutIcon,
+} from "../../components/Icons/AppIcons";
 import { clearAccessToken } from "../../utils/axios/request";
 import { logout } from "../../store/slices/authSlice";
 import "./Sidebar.scss";
@@ -24,37 +24,37 @@ import "./Sidebar.scss";
 const menuItems = [
   {
     key: "/guide",
-    icon: <BookOutlined />,
+    icon: <GuideIcon size={20} />,
     label: "Hướng dẫn",
     badge: null,
   },
   {
     key: "/tasks",
-    icon: <CheckSquareOutlined />,
+    icon: <TasksIcon size={20} />,
     label: "Công việc",
     badge: null,
   },
   {
     key: "/teams",
-    icon: <TeamOutlined />,
+    icon: <TeamsIcon size={20} />,
     label: "Nhóm",
     badge: null,
   },
   {
     key: "/calendar",
-    icon: <CalendarOutlined />,
+    icon: <CalendarIcon size={20} />,
     label: "Lịch",
     badge: null,
   },
   {
     key: "/notifications",
-    icon: <BellOutlined />,
+    icon: <BellIcon size={20} />,
     label: "Thông báo",
     badge: 5,
   },
   {
     key: "/chat",
-    icon: <RobotOutlined />,
+    icon: <ChatBubbleIcon size={20} />,
     label: "Chat AI",
     badge: null,
     ai: true,
@@ -109,7 +109,7 @@ function Sidebar({ onCollapse }: SidebarProps) {
       ? [
           {
             key: "/admin",
-            icon: <SafetyCertificateOutlined />,
+            icon: <ShieldCheckIcon size={20} />,
             label: "Quản trị",
             badge: null,
           },
@@ -132,14 +132,14 @@ function Sidebar({ onCollapse }: SidebarProps) {
   const userMenuItems = [
     {
       key: "profile",
-      icon: <UserOutlined />,
+      icon: <UserIcon size={16} />,
       label: "Hồ sơ cá nhân",
     },
     ...(isAdmin
       ? [
           {
             key: "admin",
-            icon: <SafetyCertificateOutlined style={{ color: "#7c3aed" }} />,
+            icon: <ShieldCheckIcon size={16} style={{ color: "#7c3aed" }} />,
             label: "Trang Quản trị",
           },
         ]
@@ -147,7 +147,7 @@ function Sidebar({ onCollapse }: SidebarProps) {
     { type: "divider" as const },
     {
       key: "logout",
-      icon: <LogoutOutlined />,
+      icon: <LogOutIcon size={16} />,
       label: "Đăng xuất",
       danger: true,
     },
@@ -169,7 +169,7 @@ function Sidebar({ onCollapse }: SidebarProps) {
         onClick={() => setMobileOpen(true)}
         aria-label="Mở menu"
       >
-        <MenuOutlined />
+        <MenuIcon size={20} />
       </button>
 
       {/* Backdrop for mobile drawer */}
@@ -191,7 +191,7 @@ function Sidebar({ onCollapse }: SidebarProps) {
           onClick={() => setMobileOpen(false)}
           aria-label="Đóng menu"
         >
-          <CloseOutlined />
+          <CloseIcon size={17} />
         </button>
 
         {/* Logo Section */}
@@ -213,8 +213,13 @@ function Sidebar({ onCollapse }: SidebarProps) {
             )}
           </Link>
           {!collapsed && (
-            <button className="collapse-btn" onClick={toggleCollapse}>
-              <MenuFoldOutlined />
+            <button
+              className="collapse-btn"
+              onClick={toggleCollapse}
+              title="Thu gọn thanh bên"
+              aria-label="Thu gọn thanh bên"
+            >
+              <PanelLeftCloseIcon size={17} />
             </button>
           )}
         </div>
@@ -234,20 +239,19 @@ function Sidebar({ onCollapse }: SidebarProps) {
               >
                 <div className="nav-icon">
                   {item.icon}
-                  {item.badge && (
-                    <Badge
-                      count={item.badge}
-                      size="small"
-                      className="nav-badge"
-                    />
+                  {collapsed && item.badge && (
+                    <span className="nav-badge-dot" />
                   )}
                 </div>
                 {!collapsed && (
                   <>
                     <span className="nav-label">{item.label}</span>
+                    {item.badge && (
+                      <span className="nav-badge-pill">{item.badge}</span>
+                    )}
                     {item.ai && (
                       <span className="ai-indicator">
-                        <StarFilled />
+                        <SparklesIcon size={15} />
                       </span>
                     )}
                   </>

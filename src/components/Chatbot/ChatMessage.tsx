@@ -5,9 +5,9 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import {
   UserOutlined,
-  RobotOutlined,
   QuestionCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 
 interface ChatMessage {
   role: "user" | "model";
@@ -95,7 +95,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
         <div className="message-avatar">
           {isBot ? (
             <div className="bot-avatar">
-              <RobotOutlined />
+              <SparklesIcon size={16} />
             </div>
           ) : (
             <div className="user-avatar">

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Card, Row, Col, Button, Table, Tag, List, Typography } from "antd";
 import {
-  RobotOutlined,
   CalendarOutlined,
   TeamOutlined,
   CheckCircleOutlined,
@@ -13,6 +12,7 @@ import {
   ScheduleOutlined,
   BookOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../components/Icons/AppIcons";
 import { Link } from "react-router-dom";
 import { useTasks } from "../../hooks/useTasks";
 import { getMe } from "../../services/authServices";
@@ -257,7 +257,7 @@ function Home() {
 
             <Card className="ai-suggestions-card" style={{ marginTop: 24 }}>
               <div className="ai-header">
-                <RobotOutlined className="ai-icon" />
+                <SparklesIcon size={18} className="ai-icon" />
                 <Title level={5} style={{ margin: 0 }}>
                   Gợi ý từ AI
                 </Title>
@@ -288,7 +288,7 @@ function Home() {
             <Card className="quick-actions-card">
               <Title level={5}>Thao tác nhanh</Title>
               <div className="quick-actions">
-                <Button block size="large" icon={<RobotOutlined />}>
+                <Button block size="large" icon={<SparklesIcon size={16} />}>
                   Yêu cầu AI
                 </Button>
                 <Button block size="large" icon={<TeamOutlined />}>

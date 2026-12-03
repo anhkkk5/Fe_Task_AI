@@ -15,7 +15,6 @@ import {
 import {
   CalendarOutlined,
   ClockCircleOutlined,
-  RobotOutlined,
   EditOutlined,
   DeleteOutlined,
   AimOutlined,
@@ -23,6 +22,7 @@ import {
   FieldTimeOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import type { TaskItem } from "../types";
 import { minutesToHourString } from "../../../utils/timeParser";
 import { TaskCopilotChat } from "./TaskCopilotChat";
@@ -397,7 +397,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             <Button
               size="small"
               type="primary"
-              icon={<RobotOutlined />}
+              icon={<SparklesIcon size={14} />}
               style={{ background: "#10b981", borderColor: "#10b981" }}
               onClick={() => setActiveTab("copilot")}
             >
@@ -527,7 +527,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           </Title>
           {currentTask.aiAssisted && (
             <Tooltip title="AI đã phân tích & hỗ trợ lập lịch">
-              <Tag color="cyan" icon={<RobotOutlined />}>
+              <Tag color="cyan" icon={<SparklesIcon size={13} />}>
                 AI Assisted
               </Tag>
             </Tooltip>

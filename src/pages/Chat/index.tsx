@@ -1,24 +1,23 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button, Input, Spin, Dropdown, Modal, message } from "antd";
 import type { MenuProps } from "antd";
 import { useSelector } from "react-redux";
 import {
   PlusOutlined,
   SendOutlined,
-  RobotOutlined,
   UserOutlined,
   LoadingOutlined,
   MoreOutlined,
   EditOutlined,
   DeleteOutlined,
   QuestionCircleOutlined,
-  ThunderboltOutlined,
   CalendarOutlined,
   BarChartOutlined,
   BulbOutlined,
   CloseOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon, GuideIcon } from "../../components/Icons/AppIcons";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -31,6 +30,8 @@ import {
   type AiMessage,
 } from "../../services/chatServices";
 import { ScheduleActionCard } from "./components/ScheduleActionCard";
+import { AgentTracePanel } from "./components/AgentTracePanel";
+import { KnowledgeBaseDrawer } from "./components/KnowledgeBaseDrawer";
 import "./Chat.scss";
 
 const parseScheduleActionFromContent = (content: string) => {
@@ -57,28 +58,28 @@ type ScheduleGuideAction = {
 
 const SUGGESTIONS: Suggestion[] = [
   {
-    icon: <ThunderboltOutlined />,
-    label: "Tối ưu lịch hôm nay",
+    icon: <GuideIcon size={15} />,
+    label: "Học tài liệu: Gắn nhóm & Sprint tuần",
     prompt:
-      "Giúp tôi sắp xếp lại lịch làm việc hôm nay sao cho hiệu quả nhất dựa trên mức độ ưu tiên.",
-  },
-  {
-    icon: <CalendarOutlined />,
-    label: "Tạo công việc mới",
-    prompt:
-      "Tôi muốn tạo một công việc mới. Hãy hỏi tôi các thông tin cần thiết (tiêu đề, deadline, ưu tiên, ước lượng thời gian).",
+      "Theo tài liệu hệ thống, cách gắn nhiều nhóm vào khung giờ đi làm và xếp đều Sprint tuần hoạt động như thế nào?",
   },
   {
     icon: <BarChartOutlined />,
-    label: "Tóm tắt tiến độ tuần",
+    label: "Kiểm tra việc sắp hạn & quá hạn",
     prompt:
-      "Hãy tóm tắt tiến độ công việc của tôi trong tuần này và chỉ ra các task đang chậm deadline.",
+      "Kiểm tra danh sách công việc hiện tại của tôi, liệt kê các việc đang quá hạn hoặc gấp và tư vấn nên làm gì trước.",
+  },
+  {
+    icon: <CalendarOutlined />,
+    label: "Xếp đều việc nhóm tuần này",
+    prompt:
+      "Hãy kiểm tra các nhóm đã gắn vào khung giờ đi làm và chạy xếp đều Sprint tuần cho các công việc nhóm còn hạn giúp tôi.",
   },
   {
     icon: <BulbOutlined />,
-    label: "Gợi ý cải thiện năng suất",
+    label: "Kiến trúc tối ưu lịch TaskMind",
     prompt:
-      "Dựa trên thói quen làm việc của tôi, hãy gợi ý 3 điều tôi có thể cải thiện để năng suất cao hơn.",
+      "Giải thích kiến trúc lập lịch Hybrid Scheduling và AI Agent của TaskMind dựa trên tài liệu hệ thống.",
   },
 ];
 
@@ -109,13 +110,16 @@ const SCHEDULING_GUIDE_ACTIONS: ScheduleGuideAction[] = [
 
 function Chat() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useSelector((state: any) => state.auth);
+  const isAdmin = user?.role === "admin";
   const firstName = (user?.name || "bạn").split(" ").slice(-1)[0];
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AiMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [kbDrawerOpen, setKbDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (location.state?.initialPrompt) {
@@ -271,6 +275,7 @@ function Chat() {
         const res = await sendChatMessage({
           message: text,
           conversationId: activeId ?? undefined,
+          currentPage: location.pathname,
         });
 
         if (!activeId) setActiveId(res.conversationId);
@@ -279,6 +284,7 @@ function Chat() {
           id: `ai-${Date.now()}`,
           role: "assistant",
           content: res.reply,
+          agentTrace: res.agentTrace,
           createdAt: new Date().toISOString(),
         };
         shouldScrollRef.current = true;
@@ -286,10 +292,10 @@ function Chat() {
         loadConversations();
 
         // Notify task list / calendar to refetch when AI created tasks
-        if ((res as any).tasksCreated > 0) {
+        if ((res.tasksCreated ?? 0) > 0) {
           window.dispatchEvent(
             new CustomEvent("ai-tasks-created", {
-              detail: { count: (res as any).tasksCreated },
+              detail: { count: res.tasksCreated },
             }),
           );
         }
@@ -438,6 +444,17 @@ function Chat() {
             <PlusOutlined />
             <span>Đoạn chat mới</span>
           </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="kb-docs-btn"
+              onClick={() => setKbDrawerOpen(true)}
+              title="Quản lý Kho Tài Liệu Hệ Thống cho AI Agent (chỉ Admin)"
+            >
+              <GuideIcon size={16} />
+              <span>Kho tài liệu RAG (Admin)</span>
+            </button>
+          )}
         </div>
 
         <nav className="conversation-list">
@@ -483,9 +500,22 @@ function Chat() {
           <div className="chat-welcome">
             <div className="welcome-inner">
               <div className="welcome-greeting">
-                <span className="greet-sparkle">✨</span> Xin chào {firstName}!
+                <SparklesIcon size={16} style={{ color: "#0f7985" }} />
+                <span>TaskMind AI Agent · Xin chào {firstName}!</span>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="welcome-kb-pill"
+                    onClick={() => setKbDrawerOpen(true)}
+                  >
+                    <GuideIcon size={13} />
+                    <span>Quản lý tài liệu RAG</span>
+                  </button>
+                )}
               </div>
-              <h1 className="welcome-title">Chúng ta bắt đầu từ đâu nhỉ?</h1>
+              <h1 className="welcome-title">
+                Hỏi tài liệu hệ thống hoặc giao việc cho Agent
+              </h1>
 
               {showSchedulingGuide ? (
                 <SchedulingGuideBlock
@@ -570,20 +600,53 @@ function Chat() {
                         {isAssistant && (
                           <div className="msg-avatar">
                             <div className="avatar ai-avatar">
-                              <RobotOutlined />
+                              <SparklesIcon size={16} />
                             </div>
                           </div>
                         )}
                         <div className="msg-body">
                           <div className="msg-bubble">
                             {isAssistant ? (
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  a: ({ href, children, ...props }) => {
+                                    if (href && href.startsWith("/")) {
+                                      return (
+                                        <a
+                                          href={href}
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            navigate(href);
+                                          }}
+                                          {...props}
+                                        >
+                                          {children}
+                                        </a>
+                                      );
+                                    }
+                                    return (
+                                      <a
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        {...props}
+                                      >
+                                        {children}
+                                      </a>
+                                    );
+                                  },
+                                }}
+                              >
                                 {cleanContent}
                               </ReactMarkdown>
                             ) : (
                               <p>{msg.content}</p>
                             )}
                           </div>
+                          {isAssistant && (
+                            <AgentTracePanel trace={msg.agentTrace} />
+                          )}
                           {scheduleAction && (
                             <ScheduleActionCard action={scheduleAction} />
                           )}
@@ -612,7 +675,7 @@ function Chat() {
                   <div className="msg-row assistant">
                     <div className="msg-avatar">
                       <div className="avatar ai-avatar">
-                        <RobotOutlined />
+                        <SparklesIcon size={16} />
                       </div>
                     </div>
                     <div className="msg-body">
@@ -691,6 +754,14 @@ function Chat() {
           autoFocus
         />
       </Modal>
+
+      {/* Kho Tài Liệu Hệ Thống cho Agent (chỉ Quản trị viên) */}
+      {isAdmin && (
+        <KnowledgeBaseDrawer
+          open={kbDrawerOpen}
+          onClose={() => setKbDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 }

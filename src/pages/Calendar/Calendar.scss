@@ -80,9 +80,11 @@
       background: #f8fafc;
     }
 
-    .anticon {
+    .anticon,
+    .app-icon {
       font-size: 16px;
-      color: var(--color-text-secondary);
+      color: #64748b;
+      flex-shrink: 0;
     }
   }
 
@@ -90,8 +92,9 @@
   .sidebar-routine-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
+    gap: 10px;
+    padding: 10px 14px;
+    text-align: left;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
@@ -107,9 +110,11 @@
       border-color: #cbd5e1;
     }
 
-    .anticon {
+    .anticon,
+    .app-icon {
       font-size: 16px;
       color: #64748b;
+      flex-shrink: 0;
     }
   }
 

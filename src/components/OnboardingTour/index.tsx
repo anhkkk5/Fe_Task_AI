@@ -12,8 +12,8 @@ import {
   AppstoreOutlined,
   TeamOutlined,
   CalendarOutlined,
-  RobotOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../Icons/AppIcons";
 import "./OnboardingTour.scss";
 
 export function triggerOnboardingTour() {
@@ -221,7 +221,7 @@ export default function OnboardingTour() {
     {
       title: (
         <span style={{ fontSize: "15px", fontWeight: 700, color: "#0f172a" }}>
-          <RobotOutlined style={{ color: "#2563eb", marginRight: 8 }} />
+          <SparklesIcon size={16} style={{ color: "#0f7985", marginRight: 8 }} />
           Trợ lý Chat AI Đồng hành
         </span>
       ),

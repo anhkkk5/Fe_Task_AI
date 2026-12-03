@@ -14,6 +14,7 @@ import {
 } from "../../services/taskServices";
 import { TaskStats } from "./components/TaskStats";
 import { TaskFilterBar } from "./components/TaskFilterBar";
+import { QuickTaskBar } from "./components/QuickTaskBar";
 import { TaskTable } from "./components/TaskTable";
 import { TaskKanbanBoard } from "./components/TaskKanbanBoard";
 import { TaskCreateModal } from "./components/TaskCreateModal";
@@ -415,6 +416,9 @@ function Tasks() {
           onOpenScheduler={() => setSchedulerVisible(true)}
           onOpenCreateModal={() => setCreateModalVisible(true)}
         />
+
+        {/* Tạo nhanh 1 dòng & 1-click Tạo + Xếp lịch */}
+        <QuickTaskBar onCreated={fetchTasks} />
 
         {/* Nội dung chính: Chuyển đổi giữa Dạng Bảng và Kanban Board */}
         {viewMode === "table" ? (

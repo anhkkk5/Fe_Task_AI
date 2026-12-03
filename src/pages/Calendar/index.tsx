@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
 import { Typography, Button, Select, message } from "antd";
 import {
-  LeftOutlined,
-  RightOutlined,
-  RobotOutlined,
-  DeleteOutlined,
-} from "@ant-design/icons";
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SparklesIcon,
+  TrashIcon,
+} from "../../components/Icons/AppIcons";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import { useTasks } from "../../hooks/useTasks";
@@ -27,6 +27,8 @@ import type { CalendarEvent } from "./types";
 import { useCalendarData } from "./hooks/useCalendarData";
 import {
   getRoutines,
+  updateRoutine,
+  deleteRoutine,
   type DailyRoutineItem,
 } from "../../services/routineServices";
 
@@ -50,6 +52,7 @@ dayjs.locale("vi");
 function Calendar() {
   const {
     tasks,
+    fetchTasks,
     handleCreate,
     handleUpdate,
     handleDelete,
@@ -264,9 +267,20 @@ function Calendar() {
     event: CalendarEvent,
     start: dayjs.Dayjs,
     end: dayjs.Dayjs,
+    extra?: { linkedTeamIds?: string[] },
   ) => {
     try {
-      if (event.aiScheduled && event.scheduleId && event.sessionId) {
+      if (event.isRoutine && event.routineId) {
+        await updateRoutine(event.routineId, {
+          startTime: start.format("HH:mm"),
+          endTime: end.format("HH:mm"),
+          ...(extra?.linkedTeamIds !== undefined
+            ? { linkedTeamIds: extra.linkedTeamIds }
+            : {}),
+        });
+        await fetchRoutines();
+        message.success("Đã cập nhật khung giờ hàng ngày");
+      } else if (event.aiScheduled && event.scheduleId && event.sessionId) {
         const newTime = `${start.format("HH:mm")} - ${end.format("HH:mm")}`;
         await updateAISessionTime(event.scheduleId, event.sessionId, newTime);
         await fetchAISchedule();
@@ -292,7 +306,11 @@ function Calendar() {
 
   const handleDeleteSelectedEvent = async (event: CalendarEvent) => {
     try {
-      if (event.aiScheduled && event.scheduleId && event.sessionId) {
+      if (event.isRoutine && event.routineId) {
+        await deleteRoutine(event.routineId);
+        await fetchRoutines();
+        message.success("Đã xóa khung giờ hàng ngày");
+      } else if (event.aiScheduled && event.scheduleId && event.sessionId) {
         hideEvent(event.id);
         await deleteAISession(event.scheduleId, event.sessionId);
         await fetchAISchedule();
@@ -366,9 +384,9 @@ function Calendar() {
         <div className="calendar-header">
           <div className="header-left" style={{ minWidth: 200 }} />
           <div className="header-center">
-            <Button icon={<LeftOutlined />} onClick={goToPrevious} />
+            <Button icon={<ChevronLeftIcon size={16} />} onClick={goToPrevious} />
             <Button onClick={goToToday}>Hôm nay</Button>
-            <Button icon={<RightOutlined />} onClick={goToNext} />
+            <Button icon={<ChevronRightIcon size={16} />} onClick={goToNext} />
             <Text strong style={{ fontSize: 16, marginLeft: 16 }}>
               {viewMode === "month"
                 ? currentWeek.format("MM/YYYY")
@@ -390,7 +408,7 @@ function Calendar() {
             {activeSchedule?.id && (
               <Button
                 danger
-                icon={<DeleteOutlined />}
+                icon={<TrashIcon size={15} />}
                 onClick={handleDeleteAISchedule}
                 style={{ marginRight: 8 }}
               >
@@ -399,7 +417,7 @@ function Calendar() {
             )}
             <Button
               type="primary"
-              icon={<RobotOutlined />}
+              icon={<SparklesIcon size={16} />}
               loading={aiLoading}
               onClick={analyzeSchedule}
             >
@@ -471,12 +489,16 @@ function Calendar() {
       <EventDetailModal
         open={eventModalOpen}
         event={selectedEvent}
+        weekStartDate={weekDays[0]?.format("YYYY-MM-DD")}
         onCancel={() => {
           setEventModalOpen(false);
           setSelectedEvent(null);
         }}
         onSaveTime={handleSaveSelectedEventTime}
         onDelete={handleDeleteSelectedEvent}
+        onAfterTeamSchedule={async () => {
+          await Promise.all([fetchTasks(), fetchRoutines()]);
+        }}
       />
 
       <AIScheduleModal

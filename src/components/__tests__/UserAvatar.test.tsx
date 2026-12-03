@@ -4,8 +4,8 @@ import { UserAvatar } from "../UserAvatar";
 
 describe("UserAvatar", () => {
   it("should render with default props", () => {
-    render(<UserAvatar />);
-    expect(screen.getByRole("img")).toBeInTheDocument();
+    const { container } = render(<UserAvatar />);
+    expect(container.querySelector(".ant-avatar")).toBeInTheDocument();
   });
 
   it("should render with src", () => {
@@ -16,14 +16,14 @@ describe("UserAvatar", () => {
   });
 
   it("should render with custom size", () => {
-    render(<UserAvatar size={64} />);
-    const img = screen.getByRole("img");
-    expect(img).toHaveStyle({ width: "64px", height: "64px" });
+    const { container } = render(<UserAvatar size={64} />);
+    const avatar = container.querySelector(".ant-avatar");
+    expect(avatar).toHaveStyle({ width: "64px", height: "64px" });
   });
 
   it("should render with custom className", () => {
-    render(<UserAvatar className="custom-avatar" />);
-    const img = screen.getByRole("img");
-    expect(img).toHaveClass("custom-avatar");
+    const { container } = render(<UserAvatar className="custom-avatar" />);
+    const avatar = container.querySelector(".ant-avatar");
+    expect(avatar).toHaveClass("custom-avatar");
   });
 });

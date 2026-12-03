@@ -28,5 +28,8 @@ export interface CalendarEvent {
   originalEnd?: dayjs.Dayjs;
   isRoutine?: boolean;
   routineId?: string;
+  routineStartTime?: string;
+  routineEndTime?: string;
+  linkedTeamIds?: string[];
   color?: string;
 }

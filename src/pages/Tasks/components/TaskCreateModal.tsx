@@ -29,7 +29,9 @@ export const TaskCreateModal: React.FC<TaskCreateModalProps> = ({
       const values = await form.validateFields();
       setCreating(true);
 
-      const estimatedMinutes = parseEstimatedDuration(values.estimatedDuration);
+      const estimatedMinutes = values.estimatedDuration
+        ? parseEstimatedDuration(values.estimatedDuration)
+        : undefined;
       const range = parseTimeRange(values.dailyTargetRange);
 
       const payload = {
@@ -111,15 +113,16 @@ export const TaskCreateModal: React.FC<TaskCreateModalProps> = ({
         </Form.Item>
         <Form.Item
           name="estimatedDuration"
-          label="Thời gian dự kiến"
-          initialValue="1h"
+          label="Thời gian dự kiến (tùy chọn — để trống để AI tự ước lượng)"
           rules={[
-            { required: true, message: "Vui lòng nhập thời gian" },
-            { validator: validateFlexibleTime },
+            {
+              validator: (_, value) =>
+                !value ? Promise.resolve() : validateFlexibleTime(_, value),
+            },
           ]}
-          tooltip="Hỗ trợ số phút, số giờ linh hoạt: 45m, 17p, 1h20, 1.2h, 90 phút..."
+          tooltip="Hỗ trợ số phút, số giờ linh hoạt: 45m, 17p, 1h20, 1.2h, 90 phút... Hoặc để trống để Hybrid Estimator tự ước lượng."
         >
-          <Input placeholder="VD: 45m, 17p, 1h15, 1.2h, 90 phút" />
+          <Input placeholder="VD: 45m, 1h30, 90 phút (hoặc bỏ trống)" />
         </Form.Item>
         <Form.Item
           name="dailyTargetRange"

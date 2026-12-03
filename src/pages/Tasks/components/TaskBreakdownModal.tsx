@@ -1,6 +1,7 @@
 import React from "react";
 import { Modal, Space, Button, Card, Typography } from "antd";
-import { RobotOutlined, ReloadOutlined } from "@ant-design/icons";
+import { ReloadOutlined } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import { useNavigate } from "react-router-dom";
 import { SubtaskList } from "../../../components/SubtaskList";
 import type {
@@ -41,7 +42,7 @@ export const TaskBreakdownModal: React.FC<TaskBreakdownModalProps> = ({
     <Modal
       title={
         <Space>
-          <RobotOutlined style={{ color: "#1677ff" }} />
+          <SparklesIcon size={18} style={{ color: "#0f7985" }} />
           <span>AI Task Breakdown — {task?.title}</span>
         </Space>
       }
@@ -93,7 +94,7 @@ export const TaskBreakdownModal: React.FC<TaskBreakdownModalProps> = ({
       {breakdownLoading && !subtasks.length ? (
         <div style={{ textAlign: "center", padding: "40px 0" }}>
           <Space direction="vertical">
-            <RobotOutlined style={{ fontSize: 32, color: "#1677ff" }} />
+            <SparklesIcon size={32} style={{ color: "#0f7985" }} />
             <Text>AI đang phân tích công việc...</Text>
           </Space>
         </div>
@@ -114,11 +115,11 @@ export const TaskBreakdownModal: React.FC<TaskBreakdownModalProps> = ({
       ) : (
         <div style={{ textAlign: "center", padding: "40px 0" }}>
           <Space direction="vertical">
-            <RobotOutlined style={{ fontSize: 32, color: "#d9d9d9" }} />
+            <SparklesIcon size={32} style={{ color: "#cbd5e1" }} />
             <Text type="secondary">Chưa có AI Breakdown</Text>
             <Button
               type="primary"
-              icon={<RobotOutlined />}
+              icon={<SparklesIcon size={15} />}
               loading={breakdownLoading}
               onClick={onRegenerate}
             >

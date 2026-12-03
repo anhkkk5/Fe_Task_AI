@@ -13,13 +13,13 @@ import {
 } from "antd";
 import type { MenuProps } from "antd";
 import {
-  RobotOutlined,
   CalendarOutlined,
   MoreOutlined,
   EditOutlined,
   DeleteOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
+import { SparklesIcon } from "../../../components/Icons/AppIcons";
 import StatusDropdown from "../../../components/StatusDropdown";
 import type { TaskItem } from "../types";
 
@@ -77,7 +77,9 @@ export const TaskTable: React.FC<TaskTableProps> = ({
             </Tooltip>
             {record.aiAssisted && (
               <Tooltip title="AI đã hỗ trợ">
-                <RobotOutlined className="ai-badge" />
+                <span className="ai-badge">
+                  <SparklesIcon size={13} />
+                </span>
               </Tooltip>
             )}
           </div>
@@ -347,7 +349,7 @@ export const TaskTable: React.FC<TaskTableProps> = ({
           },
           {
             key: "breakdown",
-            icon: <RobotOutlined />,
+            icon: <SparklesIcon size={14} />,
             label: "AI Breakdown",
             onClick: () => onBreakdownClick(record),
           },

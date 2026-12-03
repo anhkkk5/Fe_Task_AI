@@ -1,20 +1,19 @@
 import { Avatar, Button, Popconfirm, Select, Table, Tag } from "antd";
 import { DeleteOutlined, UserAddOutlined } from "@ant-design/icons";
 import type { Team, TeamMember, TeamRole } from "../../../services/teamServices";
-import type { CatalogResponse, IndustryInfo } from "../../../services/catalogServices";
+import type { IndustryInfo } from "../../../services/catalogServices";
 import { roleColors, roleLabels } from "../constants";
 
 type TeamMembersTabProps = {
   team: Team;
   currentUserId: string;
   isAdmin: boolean;
-  catalog: CatalogResponse | null;
   industryInfo: IndustryInfo | null;
   pendingInvites: any[];
   onOpenInviteModal: () => void;
   onUpdateMemberProfile: (
     memberId: string,
-    patch: { position?: string | null; level?: string | null },
+    patch: { position?: string | null },
   ) => void;
   onRemoveMember: (memberId: string) => void;
   onRevokeInvite: (inviteId: string) => void;
@@ -24,7 +23,6 @@ export default function TeamMembersTab({
   team,
   currentUserId,
   isAdmin,
-  catalog,
   industryInfo,
   pendingInvites,
   onOpenInviteModal,
@@ -95,44 +93,6 @@ export default function TeamMembersTab({
               label: p.label,
               value: p.code,
             }))}
-          />
-        );
-      },
-    },
-    {
-      title: "Level",
-      key: "level",
-      render: (m: TeamMember) => {
-        const canEdit = isAdmin || m.userId === currentUserId;
-        const industryLevels = industryInfo?.levels || [];
-        const levelLabel =
-          industryLevels.find((l) => l.code === m.level)?.label ||
-          catalog?.levels.find((l) => l.code === m.level)?.label ||
-          m.level ||
-          "-";
-        if (!team?.industry) return <span>-</span>;
-        if (!canEdit) return <span>{levelLabel}</span>;
-        const availableLevels = industryInfo?.availableLevels || [];
-        const levelOptions =
-          industryLevels.length > 0
-            ? industryLevels.map((l) => ({ label: l.label, value: l.code }))
-            : availableLevels.map((code) => {
-                const info = catalog?.levels.find((l) => l.code === code);
-                return { label: info?.label || code, value: code };
-              });
-        return (
-          <Select
-            size="small"
-            style={{ minWidth: 130 }}
-            allowClear
-            value={m.level || undefined}
-            placeholder="Chọn level"
-            onChange={(val) =>
-              onUpdateMemberProfile(m.userId, {
-                level: val || null,
-              })
-            }
-            options={levelOptions}
           />
         );
       },

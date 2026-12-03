@@ -11,10 +11,28 @@ export interface DailyRoutineItem {
   category?: string;
   color?: string;
   allowTaskOverlap?: boolean;
+  linkedTeamIds?: string[];
   isActive: boolean;
   excludedDates?: string[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface RoutineTeamTaskItem {
+  id: string;
+  title: string;
+  description?: string;
+  status: string;
+  priority: "low" | "medium" | "high" | "urgent";
+  deadline: string | null;
+  estimatedDuration: number;
+  teamId: string;
+  teamName: string;
+  scheduledTime: {
+    start: string;
+    end: string;
+    reason?: string;
+  } | null;
 }
 
 export interface CreateRoutinePayload {
@@ -26,6 +44,7 @@ export interface CreateRoutinePayload {
   category?: string;
   color?: string;
   allowTaskOverlap?: boolean;
+  linkedTeamIds?: string[];
 }
 
 export interface UpdateRoutinePayload {
@@ -37,6 +56,7 @@ export interface UpdateRoutinePayload {
   category?: string;
   color?: string;
   allowTaskOverlap?: boolean;
+  linkedTeamIds?: string[];
   isActive?: boolean;
 }
 
@@ -75,4 +95,50 @@ export const clearAllRoutines = async (): Promise<{
   message: string;
 }> => {
   return del("/routines/clear-all");
+};
+
+export const getRoutineTeamTasks = async (
+  routineId: string,
+  teamIds?: string[],
+): Promise<{
+  routineId: string;
+  linkedTeamIds: string[];
+  teams: Array<{ id: string; name: string }>;
+  tasks: RoutineTeamTaskItem[];
+  overdueCount?: number;
+}> => {
+  const query =
+    teamIds && teamIds.length > 0
+      ? `?teamIds=${encodeURIComponent(teamIds.join(","))}`
+      : "";
+  return get(`/routines/${routineId}/team-tasks${query}`);
+};
+
+export const scheduleTeamTasksInRoutine = async (
+  routineId: string,
+  payload: {
+    weekStartDate?: string;
+    teamIds?: string[];
+    taskIds?: string[];
+    breakMinutes?: number;
+  },
+): Promise<{
+  scheduled: Array<{
+    id: string;
+    title: string;
+    teamName: string;
+    date: string;
+    start: string;
+    end: string;
+    durationMinutes: number;
+  }>;
+  unscheduled: Array<{ id: string; title: string; reason: string }>;
+  daySummary: Array<{
+    date: string;
+    taskCount: number;
+    assignedMinutes: number;
+  }>;
+  message: string;
+}> => {
+  return post(`/routines/${routineId}/schedule-team-tasks`, payload);
 };
