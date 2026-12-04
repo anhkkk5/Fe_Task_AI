@@ -202,7 +202,13 @@ export default function TeamTasksTab({
           high: "orange",
           urgent: "red",
         };
-        return <Tag color={colors[p]}>{p}</Tag>;
+        const labels: Record<string, string> = {
+          low: "Thấp",
+          medium: "Trung bình",
+          high: "Cao",
+          urgent: "Khẩn cấp",
+        };
+        return <Tag color={colors[p] || "blue"}>{labels[p] || p}</Tag>;
       },
     },
     {

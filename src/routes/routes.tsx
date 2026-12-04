@@ -1,11 +1,10 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import LayoutDefault from "../layouts/LayoutDefault";
 import PrivateRoutes from "../components/privateRoutes";
 import { Navigate } from "react-router-dom";
 
-// Lazy-loaded pages — each becomes its own JS chunk so the initial bundle
-// only contains Login + Layout. Other routes download on demand, which is
-// critical on slow mobile networks and on Vercel/Render cold starts.
+// Lazy-loaded layout & pages — tách LayoutDefault (Sidebar, Onboarding, AntD)
+// khỏi trang Login/Register để giảm mạnh JS tải ban đầu trên Vercel.
+const LayoutDefault = lazy(() => import("../layouts/LayoutDefault"));
 const Login = lazy(() => import("../pages/Login"));
 const Register = lazy(() => import("../pages/Register"));
 const VerifyOtp = lazy(() => import("../pages/VerifyOtp"));
@@ -56,7 +55,7 @@ export const routes = [
   // Main app routes with LayoutDefault
   {
     path: "/",
-    element: <LayoutDefault />,
+    element: withSuspense(<LayoutDefault />),
     children: [
       // Protected routes
       {

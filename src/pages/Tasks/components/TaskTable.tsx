@@ -144,9 +144,10 @@ export const TaskTable: React.FC<TaskTableProps> = ({
             return (
               <Space direction="vertical" size={2}>
                 <Tag color="error">Quá hạn</Tag>
-                {record.extensionRequest?.status === "pending" && (
-                  <Tag color="purple" style={{ fontSize: 10 }}>Chờ gia hạn</Tag>
-                )}
+                {record.extensionRequest?.status === "pending" &&
+                  Boolean(record.extensionRequest?.requestedDeadline) && (
+                    <Tag color="purple" style={{ fontSize: 10 }}>Chờ gia hạn</Tag>
+                  )}
               </Space>
             );
           }
@@ -186,9 +187,10 @@ export const TaskTable: React.FC<TaskTableProps> = ({
         const priorityMap: Record<string, { color: string; text: string }> = {
           low: { color: "default", text: "Thấp" },
           medium: { color: "warning", text: "Trung bình" },
-          high: { color: "error", text: "Cao" },
+          high: { color: "orange", text: "Cao" },
+          urgent: { color: "red", text: "Khẩn cấp" },
         };
-        const { color, text } = priorityMap[priority] || priorityMap.low;
+        const { color, text } = priorityMap[priority] || priorityMap.medium;
         return <Tag color={color}>{text}</Tag>;
       },
     },
@@ -265,7 +267,8 @@ export const TaskTable: React.FC<TaskTableProps> = ({
                 Quá hạn ⏱
               </Tag>
             )}
-            {record.extensionRequest?.status === "pending" && (
+            {record.extensionRequest?.status === "pending" &&
+              Boolean(record.extensionRequest?.requestedDeadline) && (
               <Tag
                 color="purple"
                 style={{
@@ -329,7 +332,9 @@ export const TaskTable: React.FC<TaskTableProps> = ({
       key: "action",
       width: 80,
       render: (_: any, record: TaskItem) => {
-        const hasPendingExtension = record.extensionRequest?.status === "pending";
+        const hasPendingExtension =
+          record.extensionRequest?.status === "pending" &&
+          Boolean(record.extensionRequest?.requestedDeadline);
         const items: MenuProps["items"] = [
           {
             key: "extend",

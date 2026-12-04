@@ -29,7 +29,10 @@ import {
   type AiConversation,
   type AiMessage,
 } from "../../services/chatServices";
-import { ScheduleActionCard } from "./components/ScheduleActionCard";
+import {
+  ScheduleActionCard,
+  normalizeScheduleActions,
+} from "./components/ScheduleActionCard";
 import { AgentTracePanel } from "./components/AgentTracePanel";
 import { KnowledgeBaseDrawer } from "./components/KnowledgeBaseDrawer";
 import "./Chat.scss";
@@ -42,7 +45,23 @@ const parseScheduleActionFromContent = (content: string) => {
   try {
     const parsed = JSON.parse(match[1]);
     const cleanContent = content.replace(match[0], "").trim();
-    return { cleanContent, scheduleAction: parsed };
+    if (!parsed || typeof parsed !== "object") {
+      return { cleanContent, scheduleAction: null };
+    }
+    const normalizedActions = normalizeScheduleActions(
+      (parsed as any).actions,
+      (parsed as any).targetDate,
+    );
+    if (normalizedActions.length === 0) {
+      return { cleanContent, scheduleAction: null };
+    }
+    return {
+      cleanContent,
+      scheduleAction: {
+        ...parsed,
+        actions: normalizedActions,
+      },
+    };
   } catch {
     return { cleanContent: content, scheduleAction: null };
   }
@@ -645,7 +664,10 @@ function Chat() {
                             )}
                           </div>
                           {isAssistant && (
-                            <AgentTracePanel trace={msg.agentTrace} />
+                            <AgentTracePanel
+                              trace={msg.agentTrace}
+                              isAdmin={isAdmin}
+                            />
                           )}
                           {scheduleAction && (
                             <ScheduleActionCard action={scheduleAction} />
@@ -695,12 +717,6 @@ function Chat() {
             </div>
 
             <div className="input-bar">
-              <SchedulingGuideBlock
-                actions={SCHEDULING_GUIDE_ACTIONS}
-                onActionClick={handleSchedulingGuideAction}
-                compact
-                disabled={sending}
-              />
               <ChatComposer
                 input={input}
                 setInput={setInput}

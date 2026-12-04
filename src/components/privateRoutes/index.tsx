@@ -10,10 +10,17 @@ const PrivateRoutes = () => {
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(true);
   const [isAuth, setIsAuth] = useState(false);
+  const [slowWakeHint, setSlowWakeHint] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    const slowTimer = setTimeout(() => {
+      if (active) setSlowWakeHint(true);
+    }, 3000);
+
     const checkAuth = async () => {
       if (isLogin && user) {
+        if (!active) return;
         setIsAuth(true);
         setIsLoading(false);
         return;
@@ -28,20 +35,24 @@ const PrivateRoutes = () => {
           if (userResponse.accessToken) {
             setAccessToken(userResponse.accessToken);
           }
-        } catch {
-          // 2. If token cookie is expired, attempt silent refresh via refreshToken cookie
-          try {
-            const refreshRes = await refreshToken();
-            if (refreshRes?.accessToken) {
-              setAccessToken(refreshRes.accessToken);
+        } catch (err: any) {
+          // 2. Chỉ gọi silent refresh nếu bị 401 (token hết hạn), không gọi dư khi mất mạng/timeout
+          const status = err?.response?.status;
+          if (status === 401) {
+            try {
+              const refreshRes = await refreshToken();
+              if (refreshRes?.accessToken) {
+                setAccessToken(refreshRes.accessToken);
+              }
+              const userResponse = await getMe();
+              userData = userResponse.user || userResponse;
+            } catch {
+              userData = null;
             }
-            const userResponse = await getMe();
-            userData = userResponse.user || userResponse;
-          } catch {
-            userData = null;
           }
         }
 
+        if (!active) return;
         if (userData && (userData.id || userData._id || userData.email)) {
           dispatch(checkLogin({ status: true, user: userData }));
           setIsAuth(true);
@@ -49,13 +60,18 @@ const PrivateRoutes = () => {
           setIsAuth(false);
         }
       } catch {
-        setIsAuth(false);
+        if (active) setIsAuth(false);
       } finally {
-        setIsLoading(false);
+        clearTimeout(slowTimer);
+        if (active) setIsLoading(false);
       }
     };
 
     checkAuth();
+    return () => {
+      active = false;
+      clearTimeout(slowTimer);
+    };
   }, [dispatch, isLogin, user]);
 
   if (isLoading) {
@@ -63,12 +79,21 @@ const PrivateRoutes = () => {
       <div
         style={{
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
+          gap: 8,
           height: "100vh",
+          color: "#475569",
+          fontSize: 14,
         }}
       >
-        Đang tải...
+        <span>Đang tải...</span>
+        {slowWakeHint && (
+          <span style={{ fontSize: 12.5, color: "#94a3b8" }}>
+            Máy chủ đang khởi động lại, vui lòng đợi vài giây...
+          </span>
+        )}
       </div>
     );
   }

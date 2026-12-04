@@ -61,7 +61,7 @@ const onTokenRefreshFailed = (err: unknown) => {
 const axiosInstance = axios.create({
   baseURL: NORMALIZED_BASE_URL,
   headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  timeout: 25000,
   withCredentials: true,
 });
 

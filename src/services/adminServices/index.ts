@@ -1,4 +1,4 @@
-import { get, patch, post, postForm } from "../../utils/axios/request";
+import { del, get, patch, post, postForm } from "../../utils/axios/request";
 
 export interface AdminUserItem {
   _id: string;
@@ -91,6 +91,30 @@ export const updateGuideVideoEmbed = async (
     "/admin/guide-video/embed",
     { embedCode },
   );
+};
+
+export interface SiteLogoResponse {
+  ok: boolean;
+  logoUrl: string;
+  isCustom: boolean;
+  updatedAt?: string | null;
+  message?: string;
+}
+
+export const getSiteLogo = async (): Promise<SiteLogoResponse> => {
+  return await get<SiteLogoResponse>("/admin/site-logo");
+};
+
+export const uploadSiteLogo = async (file: File): Promise<SiteLogoResponse> => {
+  const formData = new FormData();
+  formData.append("logo", file);
+  return await postForm<SiteLogoResponse>("/admin/site-logo", formData, {
+    timeout: 30000,
+  });
+};
+
+export const resetSiteLogo = async (): Promise<SiteLogoResponse> => {
+  return await del<SiteLogoResponse>("/admin/site-logo");
 };
 
 export const uploadGuideVideo = async (

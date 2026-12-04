@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ChangeEvent } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import {
@@ -26,6 +26,9 @@ import {
   TeamOutlined,
   ScheduleOutlined,
   ArrowLeftOutlined,
+  UploadOutlined,
+  PictureOutlined,
+  UndoOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import {
@@ -33,9 +36,12 @@ import {
   getAdminUsers,
   updateAdminUserRole,
   toggleAdminUserBan,
+  uploadSiteLogo,
+  resetSiteLogo,
   type AdminUserItem,
   type AdminDashboardStats,
 } from "../../services/adminServices";
+import { useBrand } from "../../contexts/BrandContext";
 import { KnowledgeBaseDrawer } from "../Chat/components/KnowledgeBaseDrawer";
 import { GuideIcon } from "../../components/Icons/AppIcons";
 import "./Admin.scss";
@@ -59,7 +65,67 @@ export default function Admin() {
   const [selectedRole, setSelectedRole] = useState<string>("all");
   const [kbDrawerOpen, setKbDrawerOpen] = useState(false);
 
+  // Brand logo management (Cloudinary)
+  const { logoUrl, isCustom: isCustomLogo, updatedAt: logoUpdatedAt, setBrandLogo } = useBrand();
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoResetting, setLogoResetting] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
   const isAdmin = currentUser?.role === "admin";
+
+  const handleLogoFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/jpg",
+      "image/webp",
+      "image/svg+xml",
+      "image/x-icon",
+      "image/vnd.microsoft.icon",
+    ];
+    if (!allowedTypes.includes(file.type)) {
+      message.error("Vui lòng chọn ảnh định dạng PNG, JPG, WebP, SVG hoặc ICO");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      message.error("Dung lượng ảnh logo tối đa 5MB");
+      return;
+    }
+
+    try {
+      setLogoUploading(true);
+      const res = await uploadSiteLogo(file);
+      if (res?.logoUrl) {
+        setBrandLogo(res.logoUrl, true, res.updatedAt ?? new Date().toISOString());
+      }
+      message.success(res?.message || "Đã cập nhật logo hệ thống lên Cloudinary!");
+    } catch (err: any) {
+      message.error(
+        err?.response?.data?.message || "Tải lên logo lên Cloudinary thất bại",
+      );
+    } finally {
+      setLogoUploading(false);
+    }
+  };
+
+  const handleResetLogo = async () => {
+    try {
+      setLogoResetting(true);
+      const res = await resetSiteLogo();
+      setBrandLogo(res?.logoUrl || "/logo.svg", false, null);
+      message.success(res?.message || "Đã khôi phục logo mặc định");
+    } catch (err: any) {
+      message.error(
+        err?.response?.data?.message || "Khôi phục logo mặc định thất bại",
+      );
+    } finally {
+      setLogoResetting(false);
+    }
+  };
 
   const fetchStats = async () => {
     try {
@@ -376,6 +442,94 @@ export default function Admin() {
             <div className="stat-label">Tổng công việc hệ thống</div>
             <div className="stat-value">{stats?.tasks?.total ?? 0}</div>
           </div>
+        </div>
+      </div>
+
+      {/* Brand Logo Management Card (Cloudinary) */}
+      <div className="admin-brand-card">
+        <div className="brand-card-left">
+          <div className="brand-preview-box">
+            <img
+              src={logoUrl}
+              alt="Logo hệ thống"
+              className="brand-preview-img"
+              onError={(e) => {
+                const img = e.currentTarget as HTMLImageElement;
+                if (!img.src.endsWith("/logo.svg")) img.src = "/logo.svg";
+              }}
+            />
+          </div>
+          <div className="brand-card-info">
+            <div className="brand-title-line">
+              <PictureOutlined style={{ color: "#0f7985" }} />
+              <span>Logo thương hiệu hệ thống</span>
+              <Tag color={isCustomLogo ? "cyan" : "default"} style={{ margin: 0 }}>
+                {isCustomLogo ? "Cloudinary" : "Mặc định"}
+              </Tag>
+            </div>
+            <p className="brand-desc">
+              Logo sẽ được lưu trên Cloudinary và đồng bộ ngay lập tức cho Sidebar, trang Đăng nhập và biểu tượng tab trình duyệt (PNG, JPG, WebP, SVG — tối đa 5MB, khuyên dùng ảnh vuông nền trong suốt).
+            </p>
+            <div className="brand-mini-sidebar">
+              <span className="mini-label">Xem trước trên Sidebar:</span>
+              <div className="mini-sidebar-pill">
+                <img
+                  src={logoUrl}
+                  alt="Preview"
+                  className="mini-logo-img"
+                  onError={(e) => {
+                    const img = e.currentTarget as HTMLImageElement;
+                    if (!img.src.endsWith("/logo.svg")) img.src = "/logo.svg";
+                  }}
+                />
+                <div className="mini-logo-text">
+                  <span className="mini-brand-name">TaskMind</span>
+                  <span className="mini-brand-ai">AI</span>
+                </div>
+              </div>
+              {logoUpdatedAt && (
+                <span className="mini-updated-at">
+                  Cập nhật: {dayjs(logoUpdatedAt).format("DD/MM/YYYY HH:mm")}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="brand-card-actions">
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml,.ico"
+            style={{ display: "none" }}
+            onChange={handleLogoFileChange}
+          />
+          <Button
+            type="primary"
+            icon={<UploadOutlined />}
+            loading={logoUploading}
+            onClick={() => logoInputRef.current?.click()}
+            style={{ borderRadius: 8 }}
+          >
+            Tải logo lên Cloudinary
+          </Button>
+          {isCustomLogo && (
+            <Popconfirm
+              title="Khôi phục về logo mặc định?"
+              description="Logo tùy chỉnh hiện tại trên Cloudinary sẽ bị gỡ bỏ."
+              onConfirm={handleResetLogo}
+              okText="Khôi phục"
+              cancelText="Hủy"
+            >
+              <Button
+                icon={<UndoOutlined />}
+                loading={logoResetting}
+                style={{ borderRadius: 8 }}
+              >
+                Khôi phục mặc định
+              </Button>
+            </Popconfirm>
+          )}
         </div>
       </div>
 

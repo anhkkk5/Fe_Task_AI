@@ -32,26 +32,28 @@ export default function OnboardingTour() {
     return id ? `taskmind_tour_completed_${id}` : "taskmind_tour_completed_guest";
   };
 
-  // Check if first-time user and trigger tour
+  // Check if first-time user and trigger tour — chỉ tự động mở khi ở trang /tasks
+  // (không bao giờ ép redirect khỏi /admin, /profile, /chat, /calendar...)
   useEffect(() => {
     const tourKey = getStorageKey();
     const hasCompleted = localStorage.getItem(tourKey);
 
-    if (!hasCompleted && user) {
+    if (
+      !hasCompleted &&
+      user &&
+      user?.role !== "admin" &&
+      location.pathname === "/tasks"
+    ) {
       // Delay slightly for initial layout and DOM to mount
       const timer = setTimeout(() => {
         if (!localStorage.getItem(tourKey)) {
-          // If not on /tasks, navigate to /tasks for best tour experience
-          if (location.pathname !== "/tasks") {
-            navigate("/tasks");
-          }
           setOpen(true);
         }
       }, 900);
 
       return () => clearTimeout(timer);
     }
-  }, [user]);
+  }, [user, location.pathname]);
 
   // Listen to manual start request (e.g. from Guide page)
   useEffect(() => {

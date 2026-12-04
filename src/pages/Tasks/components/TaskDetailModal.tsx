@@ -160,7 +160,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           style={{ marginBottom: 16 }}
         />
       )}
-      {currentTask.extensionRequest?.status === "pending" && (
+      {currentTask.extensionRequest?.status === "pending" &&
+        Boolean(currentTask.extensionRequest?.requestedDeadline) && (
         <Alert
           type="warning"
           showIcon
@@ -289,7 +290,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                 : "Không có hạn chót"}
             </Text>
             {isOverdue && <Tag color="error">Quá hạn</Tag>}
-            {currentTask.extensionRequest?.status === "pending" && (
+            {currentTask.extensionRequest?.status === "pending" &&
+        Boolean(currentTask.extensionRequest?.requestedDeadline) && (
               <Tag color="purple">Chờ duyệt gia hạn</Tag>
             )}
           </Space>
@@ -580,7 +582,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   onExtendClick(currentTask);
                 }}
               >
-                {currentTask.extensionRequest?.status === "pending"
+                {currentTask.extensionRequest?.status === "pending" &&
+                Boolean(currentTask.extensionRequest?.requestedDeadline)
                   ? "Xem duyệt gia hạn"
                   : currentTask.teamId
                     ? "Gia hạn / Yêu cầu"

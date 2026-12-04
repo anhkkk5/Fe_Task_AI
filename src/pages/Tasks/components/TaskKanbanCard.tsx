@@ -61,8 +61,10 @@ export const TaskKanbanCard: React.FC<TaskKanbanCardProps> = ({
     {
       key: "extend",
       icon: <ClockCircleOutlined />,
-      label: task.extensionRequest?.status === "pending"
-        ? "Xem / Duyệt gia hạn"
+      label:
+        task.extensionRequest?.status === "pending" &&
+        Boolean(task.extensionRequest?.requestedDeadline)
+          ? "Xem / Duyệt gia hạn"
         : task.teamId
           ? "Gia hạn / Yêu cầu gia hạn"
           : "Gia hạn hạn chót",
@@ -161,11 +163,12 @@ export const TaskKanbanCard: React.FC<TaskKanbanCardProps> = ({
               Quá hạn
             </Tag>
           )}
-          {task.extensionRequest?.status === "pending" && (
-            <Tag color="purple" style={{ fontSize: 10, margin: 0, padding: "0 4px" }}>
-              Chờ gia hạn
-            </Tag>
-          )}
+          {task.extensionRequest?.status === "pending" &&
+            Boolean(task.extensionRequest?.requestedDeadline) && (
+              <Tag color="purple" style={{ fontSize: 10, margin: 0, padding: "0 4px" }}>
+                Chờ gia hạn
+              </Tag>
+            )}
         </div>
         <Dropdown menu={{ items: menuItems }} placement="bottomRight" trigger={["click"]}>
           <Button

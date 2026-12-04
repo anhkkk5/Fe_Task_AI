@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Sidebar from "./Sidebar";
 import Main from "./Main";
-import OnboardingTour from "../../components/OnboardingTour";
-import OnboardingMissions from "../../components/OnboardingMissions";
 import "./LayoutDefault.scss";
+
+const OnboardingTour = lazy(() => import("../../components/OnboardingTour"));
+const OnboardingMissions = lazy(
+  () => import("../../components/OnboardingMissions"),
+);
 
 function LayoutDefault() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -16,8 +19,10 @@ function LayoutDefault() {
       <div className="main-content-wrapper">
         <Main />
       </div>
-      <OnboardingTour />
-      <OnboardingMissions />
+      <Suspense fallback={null}>
+        <OnboardingTour />
+        <OnboardingMissions />
+      </Suspense>
     </div>
   );
 }

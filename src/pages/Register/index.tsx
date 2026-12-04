@@ -9,6 +9,7 @@ import {
   EyeTwoTone,
 } from "@ant-design/icons";
 import { registerUser } from "../../services/authServices";
+import { useBrand } from "../../contexts/BrandContext";
 import "./Register.scss";
 
 interface RegisterFormData {
@@ -22,6 +23,7 @@ interface RegisterFormData {
 function Register() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const { logoUrl, isCustom } = useBrand();
   const [passwordStrength, setPasswordStrength] = useState(0);
   const [messageApi, contextHolder] = message.useMessage();
   const navigate = useNavigate();
@@ -84,8 +86,12 @@ function Register() {
 
       <header className="auth-topbar">
         <Link to="/" className="auth-brand">
-          <span className="auth-brand-logo">
-            <span className="auth-brand-initial">T</span>
+          <span className={`auth-brand-logo${isCustom ? " has-custom-logo" : ""}`}>
+            {isCustom ? (
+              <img src={logoUrl} alt="TaskMind AI" className="auth-brand-logo-img" />
+            ) : (
+              <span className="auth-brand-initial">T</span>
+            )}
           </span>
           <span className="auth-brand-text">
             <span className="auth-brand-name">TASKMIND</span>

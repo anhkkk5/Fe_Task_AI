@@ -19,6 +19,9 @@ import {
 } from "../../components/Icons/AppIcons";
 import { clearAccessToken } from "../../utils/axios/request";
 import { logout } from "../../store/slices/authSlice";
+import { logoutUser } from "../../services/authServices";
+import { queryClient } from "../../lib/queryClient";
+import { useBrand } from "../../contexts/BrandContext";
 import "./Sidebar.scss";
 
 const menuItems = [
@@ -50,7 +53,7 @@ const menuItems = [
     key: "/notifications",
     icon: <BellIcon size={20} />,
     label: "Thông báo",
-    badge: 5,
+    badge: null,
   },
   {
     key: "/chat",
@@ -72,6 +75,7 @@ function Sidebar({ onCollapse }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user } = useSelector((state: any) => state.auth);
+  const { logoUrl } = useBrand();
 
   const toggleCollapse = () => {
     const newState = !collapsed;
@@ -119,7 +123,9 @@ function Sidebar({ onCollapse }: SidebarProps) {
 
   const handleMenuClick = (key: string) => {
     if (key === "logout") {
+      void logoutUser().catch(() => {});
       clearAccessToken();
+      queryClient.clear();
       dispatch(logout());
       navigate("/login");
     } else if (key === "profile") {
@@ -203,7 +209,17 @@ function Sidebar({ onCollapse }: SidebarProps) {
               style={collapsed ? { cursor: "pointer" } : undefined}
               title={collapsed ? "Mở rộng sidebar" : undefined}
             >
-              <img src="/logo.svg" alt="TaskMind AI Logo" className="brand-logo-img" />
+              <img
+                src={logoUrl}
+                alt="TaskMind AI Logo"
+                className="brand-logo-img"
+                onError={(e) => {
+                  const img = e.currentTarget as HTMLImageElement;
+                  if (!img.src.endsWith("/logo.svg")) {
+                    img.src = "/logo.svg";
+                  }
+                }}
+              />
             </div>
             {!collapsed && (
               <div className="logo-text">

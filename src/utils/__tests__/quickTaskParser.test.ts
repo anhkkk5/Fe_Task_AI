@@ -33,6 +33,18 @@ describe("parseQuickTaskInput", () => {
     expect(r2.deadline?.format("YYYY-MM-DD")).toBe("2026-12-10");
   });
 
+  it("phân biệt đúng mốc giờ trong ngày (tối nay 19h) với thời lượng (1h)", () => {
+    const result = parseQuickTaskInput(
+      "[E2E] Ôn tập báo cáo tối nay 19h 1h",
+      fixedNow,
+    );
+    expect(result.title).toBe("[E2E] Ôn tập báo cáo");
+    expect(result.estimatedDuration).toBe(60);
+    expect(result.deadline?.format("YYYY-MM-DD HH:mm")).toBe(
+      "2026-12-03 19:00",
+    );
+  });
+
   it("giữ nguyên tiêu đề và để trống thời lượng khi chỉ nhập câu đơn giản", () => {
     const result = parseQuickTaskInput("Viết báo cáo tuần", fixedNow);
     expect(result.title).toBe("Viết báo cáo tuần");

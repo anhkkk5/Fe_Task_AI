@@ -70,10 +70,49 @@ export function parseQuickTaskInput(
     text = text.replace(lowRe, " ");
   }
 
-  // 3. Thời lượng (1h30, 1.5h, 2 giờ, 90p, 45 phút, 30m)
+  // 3a. Giờ cụ thể trong ngày (lúc 19h, tối nay 19h, 19:30, sáng 8h, 14h30)
+  // Phải tách TRƯỚC thời lượng để "tối nay 19h 1h" không bị hiểu nhầm là thời lượng 19 giờ!
+  let explicitTime: { hour: number; minute: number } | undefined;
+  let impliedTodayFromPeriod = false;
+
+  const clockWithContextRe =
+    /(?<![\p{L}\p{N}])(?:(?:vào\s+)?(?:lúc|tối\s*nay|sáng\s*nay|chiều\s*nay|trưa\s*nay|tối|sáng|chiều|trưa)\s+)(\d{1,2})\s*(?:h|:)\s*(\d{2})?(?![\p{L}\p{N}])/iu;
+  const ctxClockMatch = text.match(clockWithContextRe);
+  if (ctxClockMatch) {
+    let h = parseInt(ctxClockMatch[1], 10);
+    const m = ctxClockMatch[2] ? parseInt(ctxClockMatch[2], 10) : 0;
+    const prefixLower = ctxClockMatch[0].toLowerCase();
+    if (/(?:tối|chiều)/.test(prefixLower) && h >= 1 && h <= 11) {
+      h += 12;
+    }
+    if (/(?:nay)/.test(prefixLower)) {
+      impliedTodayFromPeriod = true;
+    }
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      explicitTime = { hour: h, minute: m };
+      text = text.replace(ctxClockMatch[0], " ");
+    }
+  }
+
+  if (!explicitTime) {
+    // Dạng "19:30" hoặc "19h30" hoặc "19h" (7..23h) đứng độc lập — rõ ràng là mốc giờ trong ngày
+    const standaloneClockRe =
+      /(?<![\p{L}\p{N}])(\d{1,2}):(\d{2})(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])([7-9]|1\d|2[0-3])\s*h(?:\s*(\d{2}))?(?![\p{L}\p{N}])/iu;
+    const clockMatch = text.match(standaloneClockRe);
+    if (clockMatch) {
+      const h = parseInt(clockMatch[1] || clockMatch[3], 10);
+      const m = parseInt(clockMatch[2] || clockMatch[4] || "0", 10);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        explicitTime = { hour: h, minute: m };
+        text = text.replace(clockMatch[0], " ");
+      }
+    }
+  }
+
+  // 3b. Thời lượng (1h30, 1.5h, 2 giờ, 2 tiếng, 90p, 45 phút, 30m)
   let estimatedDuration: number | undefined;
   const hmMatch = text.match(
-    /(?<![\p{L}\p{N}])(\d+)\s*(?:h|giờ|gio)\s*(\d{1,2})\s*(?:p|m|phút|phut)?(?![\p{L}\p{N}])/iu,
+    /(?<![\p{L}\p{N}])(\d+)\s*(?:h|giờ|gio|tiếng|tieng)\s*(\d{1,2})\s*(?:p|m|phút|phut)?(?![\p{L}\p{N}])/iu,
   );
   if (hmMatch) {
     const h = parseInt(hmMatch[1], 10);
@@ -110,7 +149,7 @@ export function parseQuickTaskInput(
     }
   }
 
-  // 4. Hạn chót (ngày cụ thể dd/mm[/yyyy], hôm nay, ngày mai, ngày kia, T2..CN)
+  // 4. Hạn chót (ngày cụ thể dd/mm[/yyyy], hôm nay, tối nay, ngày mai, ngày kia, T2..CN)
   let deadline: Dayjs | undefined;
 
   const dateMatch = text.match(
@@ -134,7 +173,8 @@ export function parseQuickTaskInput(
   }
 
   if (!deadline) {
-    const todayRe = /(?<![\p{L}\p{N}])(?:hạn\s+)?(?:hôm\s*nay|hom\s*nay|today)(?![\p{L}\p{N}])/iu;
+  const todayRe =
+    /(?<![\p{L}\p{N}])(?:(?<!gia\s)hạn\s+)?(?:hôm\s*nay|hom\s*nay|tối\s*nay|toi\s*nay|sáng\s*nay|chiều\s*nay|today)(?![\p{L}\p{N}])/iu;
     const tomorrowRe =
       /(?<![\p{L}\p{N}])(?:hạn\s+)?(?:ngày\s*mai|ngay\s*mai|mai|tomorrow)(?![\p{L}\p{N}])/iu;
     const dayAfterRe = /(?<![\p{L}\p{N}])(?:hạn\s+)?(?:ngày\s*kia|ngay\s*kia)(?![\p{L}\p{N}])/iu;
@@ -159,9 +199,18 @@ export function parseQuickTaskInput(
     }
   }
 
-  // Dọn khoảng trắng & từ "hạn" thừa ở cuối
+  if (explicitTime) {
+    const base = deadline ?? (impliedTodayFromPeriod ? now : now);
+    deadline = base
+      .hour(explicitTime.hour)
+      .minute(explicitTime.minute)
+      .second(0)
+      .millisecond(0);
+  }
+
+  // Dọn khoảng trắng & từ "hạn" thừa ở cuối (không cắt chữ "hạn" trong cụm "gia hạn")
   const cleanTitle = text
-    .replace(/(?<![\p{L}\p{N}])(?:hạn|trước|ưu\s*tiên)\s*$/iu, "")
+    .replace(/(?<![\p{L}\p{N}])(?:(?<!gia\s)hạn|trước|ưu\s*tiên)\s*$/iu, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 

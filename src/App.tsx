@@ -2,7 +2,7 @@ import "./App.css";
 import "./styles/global.scss";
 import AllRoute from "./routes";
 import { ConfigProvider, App as AntdApp } from "antd";
-import { MessengerProvider } from "./contexts/MessengerContext";
+import { BrandProvider } from "./contexts/BrandContext";
 
 // Smile AI-Inspired Theme - Clean Teal Palette
 // 60%: #FFFFFF / #F6F7F9 (White / Off-White - Background)
@@ -124,9 +124,9 @@ function App() {
   return (
     <ConfigProvider theme={appTheme}>
       <AntdApp>
-        <MessengerProvider>
+        <BrandProvider>
           <AllRoute />
-        </MessengerProvider>
+        </BrandProvider>
       </AntdApp>
     </ConfigProvider>
   );

@@ -306,6 +306,20 @@ select {
   font-weight: 700;
   font-size: 18px;
   box-shadow: 0 6px 14px -4px rgba(26, 160, 176, 0.35);
+  overflow: hidden;
+}
+
+.auth-topbar .auth-brand-logo.has-custom-logo {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+}
+
+.auth-topbar .auth-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
 }
 
 .auth-topbar .auth-brand-text {

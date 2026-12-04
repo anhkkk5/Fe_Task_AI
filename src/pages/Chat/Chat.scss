@@ -1023,3 +1023,47 @@
     }
   }
 }
+
+/* Compact user-facing action & quick-link footer (non-admin) */
+.agent-user-footer {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-user-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+  padding-left: 2px;
+}
+
+.agent-user-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .user-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid #d5ecef;
+    background: #f5fbfc;
+    color: #0f7985;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover {
+      background: #e3f5f8;
+      border-color: #8fd2da;
+      transform: translateY(-1px);
+    }
+  }
+}

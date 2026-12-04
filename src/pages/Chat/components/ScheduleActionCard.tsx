@@ -21,18 +21,106 @@ interface ScheduleActionCardProps {
   onApplied?: () => void;
 }
 
+const buildIsoIfClock = (
+  targetDate: string | undefined,
+  raw: unknown,
+): string | undefined => {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  const val = raw.trim();
+  if (val.includes("T")) return val;
+  if (targetDate && /^\d{1,2}:\d{2}$/.test(val)) {
+    const [h, m] = val.split(":");
+    return `${targetDate}T${h.padStart(2, "0")}:${m}:00+07:00`;
+  }
+  return val;
+};
+
+/**
+ * Chuẩn hóa `actions` từ LLM (hỗ trợ cả dạng Array chuẩn lẫn dạng Object
+ * `{ cancel_routine, replace, create_event }` mà một số model đôi khi sinh ra)
+ * để tuyệt đối không bao giờ crash trang /chat.
+ */
+export const normalizeScheduleActions = (
+  rawActions: unknown,
+  targetDate?: string,
+): ScheduleActionItem[] => {
+  const out: ScheduleActionItem[] = [];
+
+  const pushOne = (item: any, fallbackAction?: ScheduleActionItem["action"]) => {
+    if (!item) return;
+    if (typeof item === "string") {
+      if (fallbackAction === "cancel_routine") {
+        out.push({
+          action: "cancel_routine",
+          routineId: /^[a-f0-9]{24}$/i.test(item) ? item : undefined,
+          title: /^[a-f0-9]{24}$/i.test(item) ? "Thói quen trong khung giờ này" : item,
+          checked: true,
+        });
+      }
+      return;
+    }
+    if (typeof item !== "object") return;
+
+    const actionType = (item.action || fallbackAction || "create_event") as ScheduleActionItem["action"];
+    const startTime = item.startTime || item.start_time;
+    const endTime = item.endTime || item.end_time;
+    const start = buildIsoIfClock(targetDate, item.start ?? startTime);
+    const end = buildIsoIfClock(targetDate, item.end ?? endTime);
+    const time =
+      item.time ||
+      (startTime && endTime ? `${startTime} - ${endTime}` : undefined);
+
+    out.push({
+      ...item,
+      action: actionType,
+      title: item.title || item.eventTitle || item.newTitle || item.oldTitle || "Sự kiện",
+      newTitle: item.newTitle || item.eventTitle || item.title,
+      oldTitle: item.oldTitle || item.replaceTitle,
+      start,
+      end,
+      time,
+      checked: item.checked !== false,
+    });
+  };
+
+  if (Array.isArray(rawActions)) {
+    for (const item of rawActions) pushOne(item);
+    return out;
+  }
+
+  if (rawActions && typeof rawActions === "object") {
+    const obj = rawActions as Record<string, unknown>;
+    const knownKeys: Array<ScheduleActionItem["action"]> = [
+      "cancel_routine",
+      "replace",
+      "create_event",
+      "create",
+    ];
+    for (const key of knownKeys) {
+      const val = obj[key];
+      if (!val) continue;
+      if (Array.isArray(val)) {
+        for (const entry of val) pushOne(entry, key);
+      } else {
+        pushOne(val, key);
+      }
+    }
+  }
+
+  return out;
+};
+
 export const ScheduleActionCard: React.FC<ScheduleActionCardProps> = ({
   action,
   onApplied,
 }) => {
   const [items, setItems] = useState<ScheduleActionItem[]>(() =>
-    (action.actions || []).map((item) => ({
-      ...item,
-      checked: item.checked !== false,
-    }))
+    normalizeScheduleActions(action?.actions, action?.targetDate),
   );
   const [loading, setLoading] = useState(false);
   const [applied, setApplied] = useState(false);
+
+  if (items.length === 0) return null;
 
   const toggleItem = (index: number) => {
     if (applied) return;

@@ -30,7 +30,6 @@ import {
   type CatalogResponse,
   type IndustryInfo,
 } from "../../services/catalogServices";
-import { useMessenger } from "../../contexts/MessengerContext";
 import { canManageByRole, roleColors, roleLabels } from "./constants";
 import TeamMembersTab from "./components/TeamMembersTab";
 import TeamTasksTab from "./components/TeamTasksTab";
@@ -43,12 +42,12 @@ export default function TeamDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { socket } = useMessenger();
   const currentUser = useSelector((s: any) => s.auth.user);
   const currentUserId =
     currentUser?._id || currentUser?.id || currentUser?.userId;
 
   const [team, setTeam] = useState<Team | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("members");
   const [loading, setLoading] = useState(true);
   const [inviteModal, setInviteModal] = useState(false);
   const [inviteForm] = Form.useForm();
@@ -340,35 +339,6 @@ export default function TeamDetail() {
   }, [location.search]);
 
   useEffect(() => {
-    if (!socket || !id) return;
-
-    const handleTeamTaskChanged = async (payload: {
-      teamId?: string;
-      actorId?: string;
-    }) => {
-      if (!payload?.teamId || String(payload.teamId) !== String(id)) return;
-      if (
-        payload.actorId &&
-        String(payload.actorId) === String(currentUserId)
-      ) {
-        return;
-      }
-
-      try {
-        const boardData = await getTeamBoard(id);
-        setBoard(boardData);
-      } catch {
-        // silent fallback
-      }
-    };
-
-    socket.on("team:task:changed", handleTeamTaskChanged);
-    return () => {
-      socket.off("team:task:changed", handleTeamTaskChanged);
-    };
-  }, [socket, id, currentUserId]);
-
-  useEffect(() => {
     if (!focusTaskIdFromQuery || commentModalOpen) return;
 
     const tasks = board
@@ -562,7 +532,8 @@ export default function TeamDetail() {
         </div>
 
         <Tabs
-          defaultActiveKey="members"
+          activeKey={activeTab}
+          onChange={setActiveTab}
           items={[
             {
               key: "members",
